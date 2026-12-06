@@ -1,0 +1,67 @@
+name: Build AgroGold Android APK
+
+on:
+  push:
+    branches: [android-apk]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Generate icons and splash
+        run: npx capacitor-assets generate --android
+
+      - name: Patch native project
+        run: bash scripts/patch.sh ${{ github.run_number }}
+
+      - name: Sync
+        run: npx cap sync android
+
+      - name: Build release (unsigned)
+        working-directory: android-app/android
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Collect outputs
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/agrogold-unsigned.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $BT"
+          mkdir -p bt && cp "$BT/zipalign" bt/ && cp "$BT/lib/apksigner.jar" bt/ && cp -r "$BT/lib64" bt/ 2>/dev/null || true
+          tar -czf out/signing-tools.tgz -C bt .
+          ls -la out
+
+      - name: Publish build
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-build-${{ github.run_number }}
+          name: AgroGold APK build ${{ github.run_number }}
+          prerelease: true
+          target_commitish: ${{ github.sha }}
+          files: |
+            android-app/out/agrogold-unsigned.apk
+            android-app/out/signing-tools.tgz

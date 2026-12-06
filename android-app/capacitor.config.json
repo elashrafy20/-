@@ -1,0 +1,19 @@
+{
+  "appId": "com.agrogold.sales",
+  "appName": "أجرو جولد",
+  "webDir": "www",
+  "backgroundColor": "#FFFFFF",
+  "appendUserAgent": "AgroGoldApp/1.0",
+  "server": {
+    "url": "https://agrogold-sales.vercel.app",
+    "cleartext": false,
+    "androidScheme": "https",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "adjustMarginsForEdgeToEdge": "disable"
+  }
+}
