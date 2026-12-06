@@ -1,4 +1,4 @@
-name: Build AgroGold Android APK
+name: Build AgroGold Apps (Android + iOS)
 
 on:
   push:
@@ -65,3 +65,53 @@ jobs:
           files: |
             android-app/out/agrogold-unsigned.apk
             android-app/out/signing-tools.tgz
+
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Create iOS project
+        run: npx cap add ios
+
+      - name: Generate icons and splash
+        run: npx capacitor-assets generate --ios
+
+      - name: Patch Info.plist
+        run: bash scripts/patch-ios.sh ${{ github.run_number }}
+
+      - name: Sync
+        run: npx cap sync ios
+
+      - name: Build unsigned IPA
+        run: |
+          cd ios/App
+          if [ -d App.xcworkspace ]; then TARGET="-workspace App.xcworkspace"; else TARGET="-project App.xcodeproj"; fi
+          xcodebuild $TARGET -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            PRODUCT_BUNDLE_IDENTIFIER=com.agrogold.sales build | tail -40
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          echo "app: $APP"
+          mkdir -p Payload && cp -R "$APP" Payload/
+          mkdir -p ../../out && zip -qry ../../out/AgroGold.ipa Payload
+          ls -la ../../out
+
+      - name: Publish IPA
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-${{ github.run_number }}
+          name: AgroGold iOS build ${{ github.run_number }}
+          prerelease: true
+          target_commitish: ${{ github.sha }}
+          files: android-app/out/AgroGold.ipa
