@@ -30,10 +30,12 @@ const head = [
   `<link rel="icon" type="image/svg+xml" href="/pwa/icon.svg">`,
   `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">`,
   ...SPL.map(([w,h,cw,ch,d]) => `<link rel="apple-touch-startup-image" media="(device-width: ${cw}px) and (device-height: ${ch}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)" href="/pwa/splash-${w}x${h}.jpg">`),
+  `<style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body,button,a,input,select,textarea,label{touch-action:manipulation}</style>`,
+  `<script>(function(){var p=function(e){e.preventDefault()};document.addEventListener('gesturestart',p,{passive:false});document.addEventListener('gesturechange',p,{passive:false});document.addEventListener('gestureend',p,{passive:false});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})()</script>`,
   `<style>@media (display-mode: standalone){html,body{overscroll-behavior:none}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}}</style>`,
   `<script>window.__CVX__=${JSON.stringify(url)}</script><script src="/convex.js"></script>`,
 ].join("");
-html = html.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">');
+html = html.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">');
 html = html.replace("</head>", head + "</head>");
 fs.writeFileSync("dist/index.html", html);
 console.log("build ok:", url, files.length, "assets");
