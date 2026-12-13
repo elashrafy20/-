@@ -3798,12 +3798,9 @@ Object.assign(A,{
 const prnCfg=()=>{try{return Object.assign({on:false,rc:'',kt:'',w:80,ktAuto:true},JSON.parse(localStorage.getItem('pos_prn')||'{}'))}catch(e){return {on:false,rc:'',kt:'',w:80,ktAuto:true}}};
 const prnSet=o=>{try{localStorage.setItem('pos_prn',JSON.stringify(Object.assign(prnCfg(),o)))}catch(e){}};
 const prnRoute=k=>{const c=prnCfg();return !!(c.on&&c[k])};
-let qzLoad=null,qzList=null;
-function qzScript(){if(window.qz)return Promise.resolve();if(qzLoad)return qzLoad;qzLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qz-tray@2.3.0/qz-tray.js';s.onload=ok;s.onerror=()=>{qzLoad=null;no(new Error('LOAD'))};document.head.appendChild(s)});return qzLoad}
-async function qzConn(){await qzScript();if(!window.qz)throw new Error('LOAD');
-  if(!qzConn.sec){qz.security.setCertificatePromise((res)=>res());qz.security.setSignaturePromise(()=>(res)=>res());qzConn.sec=1}
-  if(!qz.websocket.isActive())await qz.websocket.connect({retries:1,delay:1});return qz}
-function qzErr(e){const m=String(e&&e.message||e||'');return m==='LOAD'?'تعذّر تحميل مكتبة الطباعة، تحقق من الإنترنت':/Unable to establish|connect|closed|refused/i.test(m)?'برنامج QZ Tray غير شغّال على هذا الجهاز':/blocked|denied|reject/i.test(m)?'تم رفض الإذن في QZ Tray، اضغط Allow':/not found|printer/i.test(m)?'الطابعة غير موجودة، اخترها من إعدادات الطابعات':'تعذّرت الطباعة: '+m.slice(0,80)}
+let qzList=null;const AGENT='http://127.0.0.1:17777';
+async function agentStatus(){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),2500);try{const r=await fetch(AGENT+'/status',{signal:ac.signal,cache:'no-store'});const j=await r.json();if(!j||!j.ok)throw new Error('AGENT');return j}catch(e){throw new Error('AGENT')}finally{clearTimeout(t)}}
+function qzErr(e){const m=String(e&&e.message||e||'');return m==='AGENT'?'برنامج «طباعة الكاشير» غير شغّال على هذا الجهاز':/not found/i.test(m)?'الطابعة غير موجودة، اخترها من إعدادات الطابعات':'تعذّرت الطباعة: '+m.slice(0,80)}
 /* رسم المستند على Canvas بعرض الطابعة (80مم=576 نقطة، 58مم=384) بخط Cairo لدعم العربية بدقة */
 function cvDoc(W){const cv=document.createElement('canvas');cv.width=W;cv.height=6000;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,6000);x.fillStyle='#000';x.textBaseline='top';
   const P=Math.round(W*0.035),D={cv,x,W,P,y:Math.round(W*0.03)};
@@ -3838,13 +3835,13 @@ async function cvTicket(t,W){await cvFonts();const c=cfg(),D=cvDoc(W);
   (t.lines||[]).forEach(l=>{D.row(l.n,l.q+' ×',28,800);D.gap(4)});
   if(t.note){D.hr();D.text('ملاحظة: '+t.note,22,800,'right')}
   D.hr();D.text(`${(t.lines||[]).reduce((a,l)=>a+(+l.q||0),0)} قطعة${t.by?' • الكاشير: '+t.by:''}`,16,600,'center');return D.done()}
-async function qzSend(printer,b64,W,mm,name){const q=await qzConn();const hmm=null;const cfgQ=q.configs.create(printer,{units:'mm',size:{width:mm},margins:0,scaleContent:true,rasterize:true,colorType:'blackwhite',interpolation:'nearest-neighbor',jobName:name||'POS'});
-  await q.print(cfgQ,[{type:'pixel',format:'image',flavor:'base64',data:b64}])}
+async function qzSend(printer,b64,W,mm,name){let r;try{r=await fetch(`${AGENT}/print?printer=${encodeURIComponent(printer)}&mm=${mm}&name=${encodeURIComponent(name||'POS')}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:b64})}catch(e){throw new Error('AGENT')}
+  const j=await r.json().catch(()=>({ok:false,err:'bad response'}));if(!j.ok)throw new Error(j.err||'print failed')}
 async function qzPrintReceipt(id){const s=S.sales[id];if(!s)return;const c=prnCfg(),W=c.w==58?384:576;try{const b=await cvReceipt(s,W);await qzSend(c.rc,b,W,c.w==58?58:80,'فاتورة '+s.no);toast('تمت طباعة الفاتورة')}catch(e){toast(qzErr(e),1)}}
 async function qzPrintTicket(id){const t=S.kitchen&&S.kitchen[id];if(!t)return;const c=prnCfg(),W=c.w==58?384:576;try{const b=await cvTicket(t,W);await qzSend(c.kt,b,W,c.w==58?58:80,'مطبخ '+t.no);toast('أُرسلت تذكرة المطبخ للطابعة')}catch(e){toast(qzErr(e),1)}}
 function mPrn(){const c=prnCfg(),L=qzList,opt=(v)=>`<option value="">— بدون (نافذة الطباعة العادية) —</option>${(L||[]).map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}${v&&L&&!L.includes(v)?`<option selected>${esc(v)}</option>`:''}`;
   return `${mHd('print','الطابعات الحرارية')}<form data-f="prnSave" class="stack">
-  <div class="banner" style="background:#EFF6FF;color:#1E3A8A;align-items:flex-start">${ic('alert',18)}<span>للطباعة المباشرة بدون نافذة على أكثر من طابعة (USB و Wi‑Fi) ثبّت برنامج <b>QZ Tray</b> المجاني على جهاز الويندوز وشغّله، ثم اضغط «بحث عن الطابعات». الإعداد خاص بهذا الجهاز فقط.</span></div>
+  <div class="banner" style="background:#EFF6FF;color:#1E3A8A;align-items:flex-start">${ic('alert',18)}<span>للطباعة المباشرة بدون نافذة على طابعتين (USB و Wi‑Fi): حمّل برنامج <b>طباعة الكاشير</b> وشغّله مرة واحدة على جهاز الويندوز، ثم اضغط «بحث عن الطابعات». يعمل تلقائيًا بعدها مع كل تشغيل للجهاز.</span></div>
   <div class="card stack" style="gap:12px"><label class="row sp" style="font-weight:700"><span><b>تفعيل الطباعة المباشرة</b><div class="sub" style="font-weight:500">بدون نافذة الطباعة، وكل مستند يذهب لطابعته.</div></span><input type="checkbox" name="on" ${c.on?'checked':''} style="width:24px;height:24px;flex:none"></label>
   <button type="button" class="btn" data-a="prnFind">${ic('search',18)}${L?`تحديث قائمة الطابعات (${L.length})`:'بحث عن الطابعات'}</button>
   <label class="fld">طابعة فواتير الكاشير (المتصلة بالجهاز)<select class="in" name="rc">${opt(c.rc)}</select></label>
@@ -3852,13 +3849,13 @@ function mPrn(){const c=prnCfg(),L=qzList,opt=(v)=>`<option value="">— بدو�
   <label class="fld">عرض الورق<select class="in" name="w"><option value="80" ${c.w!=58?'selected':''}>80 مم</option><option value="58" ${c.w==58?'selected':''}>58 مم</option></select></label>
   <label class="row sp" style="font-weight:700"><span><b>طباعة تذكرة المطبخ تلقائيًا بعد كل بيع</b><div class="sub" style="font-weight:500">من هذا الجهاز إلى طابعة المطبخ مباشرة.</div></span><input type="checkbox" name="ktAuto" ${c.ktAuto?'checked':''} style="width:24px;height:24px;flex:none"></label></div>
   <div class="grid2"><button type="button" class="btn" data-a="prnTest" data-k="rc">${ic('print',18)}تجربة الفواتير</button><button type="button" class="btn" data-a="prnTest" data-k="kt">${ic('flame',18)}تجربة المطبخ</button></div>
-  <a class="btn" href="https://qz.io/download/" target="_blank" rel="noopener">${ic('dl',18)}تحميل QZ Tray للويندوز</a>
+  <a class="btn" style="text-decoration:none;color:var(--navy)" href="${location.protocol==='https:'&&!/claude/.test(location.host)?'/KashierPrint.exe':'https://kashier-tau.vercel.app/KashierPrint.exe'}" download>${ic('dl',18)}تحميل برنامج «طباعة الكاشير» للويندوز</a>
   <button class="btn p big" type="submit">${ic('check')}حفظ</button></form>`}
 function prnForm(){const f=document.querySelector('form[data-f=prnSave]');if(!f)return null;return {on:f.elements.on.checked,rc:f.elements.rc.value,kt:f.elements.kt.value,w:+f.elements.w.value,ktAuto:f.elements.ktAuto.checked}}
 Object.assign(F,{prnSave:async fd=>{prnSet({on:!!fd.get('on'),rc:fd.get('rc')||'',kt:fd.get('kt')||'',w:+fd.get('w')||80,ktAuto:!!fd.get('ktAuto')});st.modal=null;render();toast('تم حفظ إعدادات الطابعات على هذا الجهاز')}});
 Object.assign(A,{
   prnOpen:()=>{st.modal={type:'prn'};renderModal()},
-  prnFind:async()=>{const keep=prnForm();toast('جاري البحث عن الطابعات…');try{const q=await qzConn();qzList=await q.printers.find();if(keep)prnSet(keep);renderModal();toast(qzList.length?`تم العثور على ${qzList.length} طابعة`:'لم يتم العثور على طابعات',!qzList.length)}catch(e){toast(qzErr(e),1)}},
+  prnFind:async()=>{const keep=prnForm();toast('جاري البحث عن الطابعات…');try{const j=await agentStatus();qzList=j.printers||[];if(keep)prnSet(keep);renderModal();toast(qzList.length?`تم العثور على ${qzList.length} طابعة`:'لم يتم العثور على طابعات',!qzList.length)}catch(e){toast(qzErr(e),1)}},
   prnTest:async d=>{const v=prnForm();if(!v)return;const name=v[d.k];if(!name){toast('اختر الطابعة أولًا',1);return}const W=v.w==58?384:576;
     try{await cvFonts();const D=cvDoc(W);D.text(cfg().name||'نظام الكاشير',28,800,'center');D.box(d.k==='rc'?'تجربة طابعة الفواتير':'تجربة طابعة المطبخ',22);D.text('الطباعة المباشرة تعمل بنجاح ✓',20,700,'center');D.row('الطابعة',name,16,600);D.row('الوقت',pdt(now()),16,500);D.hr();D.text('١٢٣٤٥٦٧٨٩٠ • 1234567890',18,600,'center');
       await qzSend(name,D.done(),W,v.w==58?58:80,'تجربة');toast('أُرسلت صفحة التجربة')}catch(e){toast(qzErr(e),1)}}

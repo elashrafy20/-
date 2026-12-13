@@ -17,6 +17,7 @@ const SPL = [[1320,2868,440,956,3],[1206,2622,402,874,3],[1290,2796,430,932,3],[
 const files = ["icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png","favicon-32.png","icon.svg","manifest.webmanifest",...SPL.map(s=>`splash-${s[0]}x${s[1]}.jpg`)];
 for (const f of files) fs.writeFileSync("dist/pwa/" + f, await get("pwa/" + f, true));
 fs.copyFileSync("dist/pwa/manifest.webmanifest", "dist/manifest.webmanifest");
+try { const extra = JSON.parse(await get("extra.json")); for (const f of extra) fs.writeFileSync("dist/" + f, await get(f, true)); } catch (e) { console.warn("extra files:", e.message); }
 fs.copyFileSync("dist/pwa/icon-180.png", "dist/apple-touch-icon.png");
 const head = [
   `<meta name="application-name" content="الكاشير">`,
