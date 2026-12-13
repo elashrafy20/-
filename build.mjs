@@ -3,9 +3,10 @@ import fs from "node:fs";
 const url = process.env.CONVEX_URL;
 if (!url) { console.error("CONVEX_URL missing"); process.exit(1); }
 const RAW = process.env.APP_RAW || "https://raw.githubusercontent.com/elashrafy20/-/kashier/app/";
+const BUST = "?t=" + Date.now();
 const get = async (p, bin) => {
   if (fs.existsSync("app/" + p)) return bin ? fs.readFileSync("app/" + p) : fs.readFileSync("app/" + p, "utf8");
-  const r = await fetch(RAW + p); if (!r.ok) throw new Error("fetch " + p + " " + r.status);
+  const r = await fetch(RAW + p + BUST, { cache: "no-store" }); if (!r.ok) throw new Error("fetch " + p + " " + r.status);
   return bin ? Buffer.from(await r.arrayBuffer()) : await r.text();
 };
 let html = await get("index.html");
@@ -29,7 +30,7 @@ const head = [
   `<link rel="icon" type="image/png" sizes="32x32" href="/pwa/favicon-32.png">`,
   `<link rel="icon" type="image/svg+xml" href="/pwa/icon.svg">`,
   `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">`,
-  ...SPL.map(([w,h,cw,ch,d]) => `<link rel="apple-touch-startup-image" media="(device-width: ${cw}px) and (device-height: ${ch}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)" href="/pwa/splash-${w}x${h}.jpg">`),
+  ...SPL.map(([w,h,cw,ch,d]) => `<link rel="apple-touch-startup-image" media="(device-width: ${cw}px) and (device-height: ${ch}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)" href="/pwa/splash-${w}x${h}.jpg?v=2">`),
   `<style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body,button,a,input,select,textarea,label{touch-action:manipulation}</style>`,
   `<script>(function(){var p=function(e){e.preventDefault()};document.addEventListener('gesturestart',p,{passive:false});document.addEventListener('gesturechange',p,{passive:false});document.addEventListener('gestureend',p,{passive:false});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})()</script>`,
   `<style>@media (display-mode: standalone){html,body{overscroll-behavior:none}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}}</style>`,
