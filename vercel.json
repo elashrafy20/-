@@ -1,5 +1,5 @@
 {
-  "buildCommand": "CONVEX_DEPLOY_KEY=\"${CONVEX_DEPLOY_KEY2:-$CONVEX_DEPLOY_KEY}\" npx convex deploy --cmd 'npm run build' --cmd-url-env-var-name CONVEX_URL",
+  "buildCommand": "export CONVEX_DEPLOY_KEY=\"$(node key.mjs)\" && npx convex deploy --cmd 'npm run build' --cmd-url-env-var-name CONVEX_URL",
   "outputDirectory": "dist",
   "headers": [
     {
