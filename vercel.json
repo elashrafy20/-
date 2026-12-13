@@ -1,5 +1,15 @@
 {
-  "buildCommand": "npx convex deploy --cmd 'npm run build' --cmd-url-env-var-name CONVEX_URL",
+  "buildCommand": "CONVEX_DEPLOY_KEY=\"${CONVEX_DEPLOY_KEY2:-$CONVEX_DEPLOY_KEY}\" npx convex deploy --cmd 'npm run build' --cmd-url-env-var-name CONVEX_URL",
   "outputDirectory": "dist",
-  "headers": [{ "source": "/convex.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }]
+  "headers": [
+    {
+      "source": "/convex.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
+  ]
 }
