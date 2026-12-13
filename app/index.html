@@ -1350,8 +1350,8 @@ textarea.in{height:auto;min-height:70px;padding:10px 12px}
 body.offl::before{content:"لا يوجد اتصال — سيتم حفظ التغييرات عند عودة الإنترنت";position:fixed;top:0;left:0;right:0;z-index:90;background:#B45309;color:#fff;font:700 12.5px Cairo,sans-serif;text-align:center;padding:5px 8px}
 
 /* شاشة المطبخ */
-.app.kds{max-width:none;padding:0 16px 40px}
-.kh{position:sticky;top:0;z-index:9;margin:0 -16px 14px;padding:calc(12px + env(safe-area-inset-top)) 16px 0;background:linear-gradient(160deg,#1E3A8A,#172554 60%,#0F1B3D);color:#fff;border-radius:0 0 24px 24px;box-shadow:0 10px 30px -14px rgba(23,37,84,.6)}
+.app.kds{max-width:none;padding:0 16px 40px;background:#EEF2F7;min-height:100vh}
+.kh{position:sticky;top:0;z-index:9;margin:0 -16px 16px;padding:calc(12px + env(safe-area-inset-top)) 16px 0;background:linear-gradient(160deg,#1E3A8A,#172554 60%,#0F1B3D);color:#fff;border-radius:0 0 24px 24px;box-shadow:0 10px 30px -14px rgba(23,37,84,.6)}
 .khr{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .kht{display:flex;align-items:center;gap:10px;min-width:0}.kht b{display:block;font-size:19px;font-weight:800;line-height:1.2}.kht small{display:block;font-size:12px;color:#BFDBFE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .khi{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#F97316,#EA580C);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 14px -4px rgba(234,88,12,.6)}
@@ -1359,57 +1359,51 @@ body.offl::before{content:"لا يوجد اتصال — سيتم حفظ التغ
 .kclk{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;padding:0 6px}
 .kib{position:relative;width:42px;height:42px;border-radius:13px;border:0;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center}
 .kib em{position:absolute;top:6px;left:6px;width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 2px #172554}
-.kstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
-.ks{background:rgba(255,255,255,.09);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.08)}
+.kstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.ks{background:rgba(255,255,255,.09);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.08)}
 .ks b{font-size:22px;font-weight:800;line-height:1.2}.ks span{font-size:11.5px;color:#CBD5E1;font-weight:700}
-.ks.k1 b{color:#93C5FD}.ks.k2 b{color:#FCD34D}.ks.k3 b{color:#5EEAD4}.ks.k4 b{color:#FCA5A5}.ks.k4.on{background:rgba(239,68,68,.22);border-color:rgba(252,165,165,.4);animation:kpulse 1.6s ease infinite}
-@keyframes kpulse{50%{background:rgba(239,68,68,.38)}}
+.ks.k1 b{color:#FDBA74}.ks.k2 b{color:#93C5FD}.ks.k3 b{color:#5EEAD4}
 .ktabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:10px}
 .ktabs button{flex:none;border:0;background:none;color:#CBD5E1;font:inherit;font-weight:800;font-size:14px;padding:10px 12px 12px;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px}
 .ktabs button.on{color:#fff;border-bottom-color:#F97316}
 .ktabs em{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12px;display:inline-flex;align-items:center;justify-content:center}
 .ktabs button.on em{background:#F97316}
-.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;align-items:start}
-.kt{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(17,24,39,.05),0 14px 30px -20px rgba(17,24,39,.35);border:2px solid transparent;display:flex;flex-direction:column;animation:kin .4s cubic-bezier(.2,.8,.2,1)}
-@keyframes kin{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-.kth{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:12px 14px 10px;background:#EFF6FF}
-.kt.s-prep .kth{background:#FFFBEB}.kt.s-ready .kth{background:#F0FDFA}.kt.s-done .kth,.kt.s-cancel .kth{background:#F1F5F9}
-.kt.warn{border-color:#F59E0B}.kt.warn .kth{background:#FEF3C7}
-.kt.late{border-color:#EF4444;animation:klate 1.8s ease infinite}.kt.late .kth{background:#FEE2E2}
-@keyframes klate{50%{box-shadow:0 0 0 4px rgba(239,68,68,.2),0 14px 30px -20px rgba(17,24,39,.35)}}
-.ktno b{display:block;font-size:26px;font-weight:800;color:var(--navy);line-height:1.15;font-variant-numeric:tabular-nums}
-.kty{display:inline-block;margin-top:3px;font-size:12.5px;font-weight:800;padding:2px 10px;border-radius:999px;background:#fff;color:#334155;box-shadow:0 0 0 1px rgba(15,23,42,.08)}
-.kty.k-del{color:#6D28D9}.kty.k-local{color:#0F766E}.kty.k-take{color:#B45309}.kty.k-pos{color:#1D4ED8}
-.ktm{text-align:left;display:flex;flex-direction:column;align-items:flex-end}
-.ktime{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:#0F172A;direction:ltr}
-.kt.warn .ktime{color:#B45309}.kt.late .ktime{color:#DC2626}
-.ktm small{font-size:11.5px;color:#64748B;font-weight:700}.kst{font-size:13px;font-weight:800;color:#475569}
-.kbar{display:flex;align-items:center;gap:6px;padding:7px 14px;font-size:12.5px;font-weight:800;color:#475569;border-bottom:1px dashed #E2E8F0}.kbar i{width:9px;height:9px;border-radius:50%}
-.ktl{list-style:none;margin:0;padding:6px 8px}
-.ktl button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:right;padding:9px 6px;border-radius:12px;font:inherit;color:var(--ink)}
-.ktl button:active{background:#F1F5F9}
-.ktl li+li button{border-top:1px solid #F1F5F9;border-radius:0}
-.ktl b{min-width:38px;height:38px;border-radius:11px;background:var(--navy);color:#fff;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
-.ktl span{flex:1;font-size:17px;font-weight:800;line-height:1.35}
-.ktl i{width:26px;height:26px;border-radius:50%;border:2px solid #CBD5E1;display:flex;align-items:center;justify-content:center;color:transparent;flex:none}
-.ktl button.on span{text-decoration:line-through;color:#94A3B8}.ktl button.on b{background:#CBD5E1}.ktl button.on i{background:#14B8A6;border-color:#14B8A6;color:#fff}
-.ktnote{display:flex;gap:8px;align-items:flex-start;margin:2px 12px 8px;padding:9px 12px;border-radius:12px;background:#FFF7ED;color:#9A3412;font-weight:800;font-size:14px;border:1px solid #FED7AA}
-.ktf{display:flex;gap:8px;padding:10px 12px 12px;margin-top:auto}
-.kb{flex:1;min-height:52px;border:0;border-radius:15px;font:inherit;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;transition:transform .12s}
-.kb:active{transform:scale(.97)}
-.kb-go{background:linear-gradient(135deg,#F97316,#EA580C);box-shadow:0 8px 18px -8px rgba(234,88,12,.7)}
-.kb-ok{background:linear-gradient(135deg,#14B8A6,#0F766E);box-shadow:0 8px 18px -8px rgba(15,118,110,.7)}
-.kb-dn{background:var(--navy)}.kb-gh{background:#F1F5F9;color:#334155}
-.kb-pr{flex:none;width:52px;background:#F1F5F9;color:#334155}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;align-items:start}
+.kt{position:relative;background:#fff;padding:16px 18px 18px;box-shadow:0 1px 2px rgba(17,24,39,.05),0 16px 34px -22px rgba(17,24,39,.45);animation:kin .45s cubic-bezier(.2,.8,.2,1);
+ -webkit-mask:radial-gradient(circle 7px at 50% 0,#0000 98%,#000) 50% 0/18px 51% repeat-x,radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) 50% 100%/18px 51% repeat-x;mask:radial-gradient(circle 7px at 50% 0,#0000 98%,#000) 50% 0/18px 51% repeat-x,radial-gradient(circle 7px at 50% 100%,#0000 98%,#000) 50% 100%/18px 51% repeat-x}
+.kt.fresh{background:linear-gradient(180deg,#FFF7ED,#fff 38%)}.kt.fresh .knum b{color:#EA580C}
+.kt.fresh .ktag{background:#F97316;color:#fff;animation:kblink 1.4s ease infinite}
+@keyframes kblink{50%{opacity:.75}}
+@keyframes kin{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
+.ktop{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.ktag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:#FFF7ED;color:#C2410C}
+.kago{font-size:12.5px;font-weight:700;color:#64748B}
+.knum{text-align:center;margin:10px 0 4px}.knum small{display:block;font-size:12px;font-weight:700;color:#64748B}
+.knum b{display:block;font-size:48px;font-weight:800;line-height:1.05;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:1px}
+.kmeta{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#475569}.kmeta>span{display:inline-flex;align-items:center;gap:4px}
+.kty{padding:3px 12px;border-radius:999px;background:#EFF6FF;color:#1D4ED8;font-weight:800}
+.kty.k-del{background:#F5F3FF;color:#6D28D9}.kty.k-local{background:#F0FDFA;color:#0F766E}.kty.k-take{background:#FFFBEB;color:#B45309}
+.kcus{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:14px;font-weight:800;color:#334155}
+.kcut{border-top:2px dashed #CBD5E1;margin:12px -4px}
+.khead{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:#94A3B8;padding:0 2px 4px}
+.ktl{list-style:none;margin:0;padding:0}
+.ktl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px}
+.ktl li+li{border-top:1px solid #F1F5F9}
+.ktl span{font-size:18px;font-weight:800;line-height:1.35;color:var(--ink)}
+.ktl b{min-width:44px;height:40px;padding:0 8px;border-radius:12px;background:var(--navy);color:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-variant-numeric:tabular-nums}
+.ktnote{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFF7ED;color:#9A3412;font-weight:800;font-size:15px;border:1px solid #FED7AA}
+.kfoot{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#64748B}
+.kpr{margin-top:12px;width:100%;min-height:44px;border:0;border-radius:13px;background:#F1F5F9;color:#334155;font:inherit;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
 .kempty{text-align:center;padding:60px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#64748B}
 .kempty span{width:76px;height:76px;border-radius:24px;background:#FFF7ED;color:#EA580C;display:flex;align-items:center;justify-content:center}
-.kempty b{font-size:18px;color:var(--ink)}.kempty small{font-size:13.5px;max-width:320px}
+.kempty b{font-size:18px;color:var(--ink)}.kempty small{font-size:13.5px;max-width:340px}
+.krcb{width:100%;margin-top:8px;color:#C2410C;border-color:#FED7AA;background:#FFF7ED}
 #kPrintBox{display:none}
 @media print{body.print-kt>*:not(#kPrintBox){display:none!important}body.print-kt #kPrintBox{display:block!important}
  .kp{width:72mm;margin:0 auto;font-family:Cairo,sans-serif;color:#000;direction:rtl}
- .kpc{text-align:center;font-size:12px;font-weight:700}.kpn{text-align:center;font-size:34px;font-weight:800;line-height:1.2}.kpt{text-align:center;font-size:16px;font-weight:800;border:2px solid #000;border-radius:6px;padding:2px;margin:4px 0}
+ .kpc{text-align:center;font-size:12px;font-weight:700}.kph{text-align:center;font-size:14px;font-weight:800;margin-top:2px}.kpn{text-align:center;font-size:40px;font-weight:800;line-height:1.15}.kpt{text-align:center;font-size:16px;font-weight:800;border:2px solid #000;border-radius:6px;padding:2px;margin:4px 0}
  .kpm{display:flex;justify-content:space-between;font-size:11px}.kp hr{border:0;border-top:1.5px dashed #000;margin:6px 0}
- .kpl{display:flex;gap:8px;font-size:17px;font-weight:800;padding:3px 0}.kpl b{min-width:34px}.kpno{font-size:14px;font-weight:800}.kpf{text-align:center;font-size:11px}}
+ .kpl{display:flex;gap:8px;font-size:18px;font-weight:800;padding:3px 0}.kpl b{min-width:38px}.kpno{font-size:14px;font-weight:800}.kpf{text-align:center;font-size:11px}}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
 
@@ -1697,13 +1691,13 @@ async function confirmPay(){
   if(sale.coupon&&cpRef&&!cpRef.force)W.push(cpUse(cpRef,sale.cust,sale.coupon.amount));st.coupon=null;
   for(const l of sale.lines){const p=S.products[l.pid];if(p&&p.track!==false){W.push(put('products',l.pid,{...p,stock:r2((+p.stock||0)-l.qty)}));W.push(move(l.pid,l.name,'sale',-l.qty,no))}}
   if(st.heldId){W.push(del('held',st.heldId));st.heldId=null}
-  {const fromOrder=!!(st.orderRef&&S.orders&&S.orders[st.orderRef]);if(!fromOrder){const k=kSendSale(sale,id);if(k)W.push(k)}}
+  let kNew=null;{const fromOrder=!!(st.orderRef&&S.orders&&S.orders[st.orderRef]);if(!fromOrder){const k=kSendSale(sale,id);if(k){W.push(k);kNew=k.kid}}}
   if(st.orderRef&&S.orders&&S.orders[st.orderRef]){const o=S.orders[st.orderRef];W.push(put('orders',st.orderRef,{...o,status:'done',doneAt:now(),saleId:id,saleNo:no}))}st.orderRef=null;
   Promise.all(W).catch(()=>toast('تحقق من الاتصال: قد لا تكون بعض البيانات حُفظت',1));
   try{navigator.vibrate&&navigator.vibrate([18,30,18])}catch(e){}try{beep('sent',0)}catch(e){}
   st.cart=[];st.disc='';st.dt='amt';st.cust='';st.note='';st.q='';
   const wasOrder=!!st._stash;if(st._stash){Object.assign(st,st._stash);st._stash=null}
-  st.modal={type:'receipt',id,fresh:true};render();if(autoPrint())setTimeout(()=>A.printRc(),350);toast(wasOrder?'تم تحصيل الطلب وحفظ الفاتورة '+no:'تم حفظ الفاتورة '+no);
+  st.modal={type:'receipt',id,fresh:true};render();{const kp=kNew&&kcfg().printPos;if(autoPrint()){if(kp)window.addEventListener('afterprint',()=>setTimeout(()=>kPrintTicket(kNew),300),{once:true});setTimeout(()=>A.printRc(),350)}else if(kp)setTimeout(()=>kPrintTicket(kNew),350)}toast(wasOrder?'تم تحصيل الطلب وحفظ الفاتورة '+no:'تم حفظ الفاتورة '+no);
 }
 
 /* ---------- الإيصال ---------- */
@@ -1762,6 +1756,7 @@ function mReceipt(){
   <hr><div class="c">${esc(cfg().footer||'')}</div>
   </div>
   <div class="rcact"><button class="btn" data-a="printRc">${ic('print',18)}طباعة</button><button class="btn" data-a="shareRc" data-id="${st.modal.id}">${ic('send',18)}مشاركة</button><button class="btn" data-a="copyRc">${ic('copy',18)}نسخ</button><button class="btn" data-a="startReturn" data-id="${st.modal.id}">${ic('undo',18)}إرجاع</button></div>
+  ${kForSale(st.modal.id)?`<button class="btn krcb" data-a="kPrintSale" data-id="${st.modal.id}">${ic('flame',18)}طباعة تذكرة المطبخ</button>`:''}
   <label class="rcauto"><input type="checkbox" data-i="autoPrint" ${autoPrint()?'checked':''}><span>طباعة الإيصال تلقائيًا بعد كل بيع على هذا الجهاز</span></label>
   ${!c.vatNo&&c.cur!=='EGP'?`<div class="banner lo" style="margin-top:10px">${ic('alert',18)}أضف اسم المنشأة والرقم الضريبي من الإعدادات لإظهار رمز QR على الإيصال.</div>`:''}`;
 }
@@ -1935,7 +1930,7 @@ function vMore(){
   const it=[['orders','rec','الطلبات',(()=>{const n=ords().filter(o=>o.status==='new').length,a=activeOrders().length;return n?`<span class="badge out">${n} جديد</span>`:a?a+' نشط':''})()],['cats','tag','التصنيفات',catList().length+' تصنيف'],['menu','book','المنيو الإلكتروني',prods().filter(p=>!(p.menu&&p.menu.hide)).length+' صنف'],['shift','clock','الوردية والصندوق',sh?'مفتوحة':'مغلقة'],['purchases','bag','المشتريات',Object.keys(S.purchases||{}).length],['invoices','rec','الفواتير',Object.keys(S.sales).length],['returns','undo','المرتجعات',Object.keys(S.returns).length],['expenses','wallet','المصروفات',Object.keys(S.expenses).length],['customers','users','العملاء',Object.keys(S.customers).length],['moves','box','حركات المخزون',Object.keys(S.moves).length],['coupons','tag','أكواد الخصم',(()=>{const a=cpnList().filter(c=>couponStatus(c)[0]==='فعال').length;return a?a+' فعال':''})()],['users','users','المستخدمين',users().length],['settings','set','الإعدادات','']].filter(x=>isAdmin()||!['cats','menu','settings','users','coupons'].includes(x[0]));
   const u=me();
   return `${head('المزيد',u?`${esc(u.name)} • ${ROLE[u.role]||''}`:'')}<div class="card mnav-grid" style="padding:4px 14px">${it.map(([k,i,l,b])=>`<button class="li" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:right;min-height:60px" data-a="sub" data-s="${k}"><span class="th">${ic(i,20)}</span><b class="g1">${l}</b><span class="sub">${b}</span></button>`).join('')}</div>
-  ${kcfg().on?`<button class="card li kmore" style="width:100%;text-align:right;margin-top:12px;min-height:64px" data-a="go" data-v="kitchen"><span class="th" style="background:#FFF7ED;color:#C2410C">${ic('flame')}</span><span class="g1"><b>شاشة المطبخ</b><div class="sub">${(()=>{const a=ktix().filter(t=>['new','prep'].includes(t.status)).length,r=ktix().filter(t=>t.status==='ready').length;return a||r?`${a} قيد العمل • ${r} جاهز`:'لا توجد طلبات حاليًا'})()}</div></span>${ic('back',18)}</button>`:''}
+  ${kcfg().on?`<button class="card li kmore" style="width:100%;text-align:right;margin-top:12px;min-height:64px" data-a="go" data-v="kitchen"><span class="th" style="background:#FFF7ED;color:#C2410C">${ic('flame')}</span><span class="g1"><b>طلبات المطبخ</b><div class="sub">${(()=>{const n=ktix().filter(t=>dayKey(t.at)===dayKey(new Date())).length;return n?`${n} طلب اليوم`:'لا توجد طلبات اليوم'})()}</div></span>${ic('back',18)}</button>`:''}
   <button class="btn" style="width:100%;margin-top:12px;color:var(--red)" data-a="logout">${ic('lock',18)}قفل وتسجيل الخروج</button>`;
 }
 function vShift(){
@@ -2088,7 +2083,7 @@ function vSettings(){
   const c=cfg();
   return `${backHead('الإعدادات','')}
   <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="loySetOpen"><span class="th" style="background:#F0FDFA;color:#0F766E">${ic('award')}</span><span class="g1"><b>نقاط الولاء</b><div class="sub" style="font-size:12px">${loyCfg().on?`مفعّلة • ${loyCfg().earn} نقطة لكل 1 ${curName()} • كل 1000 نقطة = ${fmt(loyCfg().val)}`:'متوقفة • كافئ عملاءك بنقاط على مشترياتهم'}</div></span>${loyCfg().on?'<span class="badge ok">مفعّلة</span>':''}${ic('back',18)}</button>
-  <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="kSetOpen"><span class="th" style="background:#FFF7ED;color:#C2410C">${ic('flame')}</span><span class="g1"><b>شاشة المطبخ</b><div class="sub">${kcfg().on?'مفعّلة • تصل الطلبات للمطبخ لحظيًا':'غير مفعّلة'}</div></span>${ic('back',18)}</button>
+  <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="kSetOpen"><span class="th" style="background:#FFF7ED;color:#C2410C">${ic('flame')}</span><span class="g1"><b>طلبات المطبخ</b><div class="sub">${kcfg().on?'مفعّلة • كل فاتورة تصل للمطبخ لحظيًا':'غير مفعّلة'}</div></span>${ic('back',18)}</button>
   <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="sndOpen"><span class="th" style="background:#EFF6FF;color:var(--blue)">${ic('bell')}</span><span class="g1"><b>الأصوات والتنبيهات</b><div class="sub" style="font-size:12px">${sndCfg().on?'مفعّلة':'متوقفة'} • صوت الطلبات الجديدة والمنيو</div></span>${ic('back',18)}</button>
   <div class="card stack" style="margin-bottom:12px;gap:10px"><div class="row" style="gap:10px"><span class="th" style="background:#F5F3FF;color:#6D28D9">${ic('shield')}</span><span class="g1"><b>النسخ الاحتياطي ونقل البيانات</b><div class="sub">${mode==='cvx'?'بياناتك محفوظة سحابيًا وتتزامن لحظيًا بين كل الأجهزة.':'صدّر نسخة من كل بياناتك لنقلها إلى النسخة المنشورة أو للاحتفاظ بها.'}</div></span></div>
   <div class="grid2"><button class="btn" type="button" data-a="bkExport">${ic('dl',18)}تصدير نسخة</button><label class="btn" style="cursor:pointer">${ic('up',18)}استيراد نسخة<input type="file" accept=".json,application/json" id="bkFile" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
@@ -2978,7 +2973,7 @@ function vUsers(){
 function mUser(){const id=st.modal.id,u=id?S.users[id]:{},self=id===st.user;
   return `${mHd('user',id?'تعديل مستخدم':'مستخدم جديد')}
   <form data-f="userSave" class="stack"><label class="fld">الاسم *<input class="in" name="name" required maxlength="40" value="${esc(u.name)}"></label>
-  <label class="fld">الصلاحية<select class="in" name="role" ${self?'disabled':''}><option value="cashier" ${u.role!=='admin'&&u.role!=='driver'&&u.role!=='kitchen'?'selected':''}>كاشير</option><option value="driver" ${u.role==='driver'?'selected':''}>مندوب توصيل</option><option value="kitchen" ${u.role==='kitchen'?'selected':''}>المطبخ (شاشة الطلبات)</option><option value="admin" ${u.role==='admin'?'selected':''}>مدير</option></select></label>
+  <label class="fld">الصلاحية<select class="in" name="role" ${self?'disabled':''}><option value="cashier" ${u.role!=='admin'&&u.role!=='driver'&&u.role!=='kitchen'?'selected':''}>كاشير</option><option value="driver" ${u.role==='driver'?'selected':''}>مندوب توصيل</option><option value="kitchen" ${u.role==='kitchen'?'selected':''}>المطبخ (عرض الطلبات فقط)</option><option value="admin" ${u.role==='admin'?'selected':''}>مدير</option></select></label>
   <label class="fld">رمز الدخول (4 أرقام)${id?' — اتركه فارغًا لإبقائه':' *'}<span class="pinw"><input class="in" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" ${id?'':'required'} style="letter-spacing:8px;font-size:22px;text-align:center"><button type="button" class="pin-eye" data-a="togglePin" aria-label="إظهار أو إخفاء الرمز" aria-pressed="false">${ic('eye',18)}</button></span></label>
   ${id&&!self?`<label class="row" style="font-weight:600"><input type="checkbox" name="active" ${u.active!==false?'checked':''} style="width:20px;height:20px">الحساب نشط</label>`:''}
   <div class="card sub" style="padding:10px 12px;font-size:12px;background:#F8FAFC;line-height:1.6"><b>المدير:</b> كامل الصلاحيات • <b>الكاشير:</b> البيع والطلبات والوردية والمرتجعات • <b>المندوب:</b> طلبات التوصيل فقط</div>
@@ -3726,93 +3721,78 @@ document.addEventListener('change',async e=>{if(!e.target||e.target.id!=='bkFile
     else{for(const x of items){await put(x.col,x.key,x.data);n++}}
     toast(`تم استيراد ${n} سجل بنجاح`);render()}catch(err){toast(`توقف الاستيراد بعد ${n} سجل`,1)}});
 
-/* ---------- شاشة المطبخ (KDS) وتذاكر التحضير ---------- */
-const kcfg=()=>Object.assign({on:false,pos:true,warn:8,late:15},S.meta.kitchen||{});
+/* ---------- المطبخ: تذاكر طلب تصل تلقائيًا من الكاشير (عرض وطباعة فقط) ---------- */
+const kcfg=()=>Object.assign({on:false,pos:true,keep:30,printPos:false},S.meta.kitchen||{});
 const isKitchen=()=>{const u=me();return !!u&&u.role==='kitchen'};
-const ktix=()=>Object.entries(S.kitchen||{}).map(([id,t])=>({id,...t}));
-const KTY={local:'محلي',take:'سفري',del:'توصيل',pos:'كاشير'};
-const KST={new:['جديد','#2563EB'],prep:['قيد التحضير','#B45309'],ready:['جاهز','#0F766E'],done:['تم التسليم','#475569'],cancel:['ملغي','#B91C1C']};
+const ktix=()=>Object.entries(S.kitchen||{}).map(([id,t])=>({id,...t})).filter(t=>t.status!=='cancel');
+const KTY={local:'محلي',take:'سفري',del:'توصيل',pos:'طلب كاشير'};
 const kAuto=()=>{try{return localStorage.getItem('pos_kauto')==='1'}catch(e){return false}};
 function kMin(t){return Math.max(0,(Date.now()-new Date(t.at))/60000)}
-function kAge(t){const s=Math.max(0,Math.floor((Date.now()-new Date(t.at))/1000)),m=Math.floor(s/60);return m>=60?`${Math.floor(m/60)}س ${m%60}د`:`${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
-function kLvl(t){if(!['new','prep'].includes(t.status))return '';const m=kMin(t),c=kcfg();return m>=+c.late?'late':m>=+c.warn?'warn':''}
+function kAgo(t){const m=Math.floor(kMin(t));return m<1?'الآن':m<60?`منذ ${m} د`:`منذ ${Math.floor(m/60)} س ${m%60} د`}
 function kSendSale(sale,saleId){const c=kcfg();if(!c.on||!c.pos)return null;const lines=(sale.lines||[]).filter(l=>l.pid!=='__del').map(l=>({n:l.name,q:+l.qty||0}));if(!lines.length)return null;
-  return put('kitchen',uid(),{no:String(sale.no||'').replace(/^INV-0*/,''),inv:sale.no,src:'pos',ref:saleId,at:now(),status:'new',type:'pos',name:sale.custName||'',extra:'',note:sale.note||'',lines,by:sale.by||'',chk:[]})}
-function kSendOrder(id,o){if(!kcfg().on||!o)return null;if(ktix().some(t=>t.src==='order'&&t.ref===id&&t.status!=='cancel'))return null;
-  return put('kitchen',uid(),{no:String(o.no),src:'order',ref:id,at:now(),status:'new',type:o.type||'take',name:o.name||'',extra:o.extra||'',note:o.note||'',lines:(o.items||[]).map(l=>({n:l.name,q:+l.qty||0})),by:(me()||{}).name||'',chk:[]})}
-function kSyncOrder(id,s){const t=ktix().find(t=>t.src==='order'&&t.ref===id&&!['done','cancel'].includes(t.status));if(!t)return null;const o=S.kitchen[t.id];
-  if(s==='cancel')return put('kitchen',t.id,{...o,status:'cancel',cancelAt:now()});
-  if(s==='ready'&&!['ready'].includes(t.status))return put('kitchen',t.id,{...o,status:'ready',readyAt:now()});
-  if(['out','delivered','done'].includes(s))return put('kitchen',t.id,{...o,status:'done',doneAt:now()});return null}
-function kCard(t){const lv=kLvl(t),chk=new Set(t.chk||[]),items=(t.lines||[]).reduce((a,l)=>a+(+l.q||0),0),dn=t.status==='done'||t.status==='cancel';
-  const act=t.status==='new'?`<button class="kb kb-go" data-a="kSet" data-id="${t.id}" data-s="prep">${ic('flame',20)}بدء التحضير</button>`
-   :t.status==='prep'?`<button class="kb kb-ok" data-a="kSet" data-id="${t.id}" data-s="ready">${ic('check',20)}جاهز للتسليم</button>`
-   :t.status==='ready'?`<button class="kb kb-dn" data-a="kSet" data-id="${t.id}" data-s="done">${ic('bag',20)}تم التسليم</button>`
-   :t.status==='done'?`<button class="kb kb-gh" data-a="kSet" data-id="${t.id}" data-s="ready">${ic('undo',18)}استرجاع</button>`:'';
-  return `<article class="kt s-${t.status} ${lv}" data-kid="${t.id}">
-  <header class="kth"><div class="ktno"><b>#${esc(t.no)}</b><span class="kty k-${esc(t.type)}">${KTY[t.type]||esc(t.type)}${t.extra?` • ${esc(t.type==='local'?'طاولة '+t.extra:t.extra)}`:''}</span></div>
-  <div class="ktm">${dn?`<span class="kst">${KST[t.status][0]}</span>`:`<span class="ktime" data-at="${esc(t.at)}">${kAge(t)}</span>`}<small>${new Date(t.at).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'})}</small></div></header>
-  ${!dn?`<div class="kbar"><i style="background:${KST[t.status][1]}"></i><span>${KST[t.status][0]}</span><span class="g1"></span><span>${items} قطعة${t.name?` • ${esc(t.name)}`:''}</span></div>`:''}
-  <ul class="ktl">${(t.lines||[]).map((l,i)=>`<li><button type="button" class="${chk.has(i)?'on':''}" data-a="kChk" data-id="${t.id}" data-i="${i}" ${dn?'disabled':''} aria-pressed="${chk.has(i)}"><b>${esc(l.q)}</b><span>${esc(l.n)}</span><i>${ic('check',16)}</i></button></li>`).join('')}</ul>
+  const id=uid();const p=put('kitchen',id,{no:String(sale.no||'').replace(/^INV-0*/,''),inv:sale.no,src:'pos',ref:saleId,at:now(),status:'new',type:'pos',name:sale.custName||'',extra:'',note:sale.note||'',lines,by:sale.by||''});p.kid=id;return p}
+function kSendOrder(id,o){if(!kcfg().on||!o)return null;if(ktix().some(t=>t.src==='order'&&t.ref===id))return null;
+  return put('kitchen',uid(),{no:String(o.no),src:'order',ref:id,at:now(),status:'new',type:o.type||'take',name:o.name||'',extra:o.extra||'',note:o.note||'',lines:(o.items||[]).map(l=>({n:l.name,q:+l.qty||0})),by:(me()||{}).name||''})}
+function kSyncOrder(id,s){if(s!=='cancel')return null;const t=Object.entries(S.kitchen||{}).find(([,t])=>t.src==='order'&&t.ref===id&&t.status!=='cancel');if(!t)return null;return put('kitchen',t[0],{...t[1],status:'cancel',cancelAt:now()})}
+function kTicket(t,fresh){const items=(t.lines||[]).reduce((a,l)=>a+(+l.q||0),0),tm=new Date(t.at).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'});
+  return `<article class="kt${fresh?' fresh':''}" data-kid="${t.id}">
+  <div class="ktop"><span class="ktag">${ic('flame',15)}طلب مطبخ</span><span class="kago" data-at="${esc(t.at)}">${kAgo(t)}</span></div>
+  <div class="knum"><small>رقم الطلب</small><b>${esc(t.no)}</b></div>
+  <div class="kmeta"><span class="kty k-${esc(t.type)}">${KTY[t.type]||esc(t.type)}${t.extra?` • ${esc(t.type==='local'?'طاولة '+t.extra:t.extra)}`:''}</span><span>${ic('clock',14)}${tm}</span></div>
+  ${t.name?`<div class="kcus">${ic('user',15)}${esc(t.name)}</div>`:''}
+  <div class="kcut"></div>
+  <div class="khead"><span>الصنف</span><span>الكمية</span></div>
+  <ul class="ktl">${(t.lines||[]).map(l=>`<li><span>${esc(l.n)}</span><b>${esc(l.q)}</b></li>`).join('')}</ul>
   ${t.note?`<div class="ktnote">${ic('msg',16)}<span>${esc(t.note)}</span></div>`:''}
-  <footer class="ktf">${act}<button class="kb kb-pr" data-a="kPrint" data-id="${t.id}" aria-label="طباعة تذكرة المطبخ">${ic('print',20)}</button></footer></article>`}
+  <div class="kcut"></div>
+  <div class="kfoot"><span>${items} قطعة • ${(t.lines||[]).length} صنف</span><span>${t.by?esc(t.by):''}</span></div>
+  <button class="kpr" data-a="kPrint" data-id="${t.id}" aria-label="طباعة التذكرة">${ic('print',18)}طباعة</button></article>`}
 function vKitchen(){
-  const c=kcfg(),all=ktix(),f=st.kf||'active',u=me();
-  const PRI={new:0,prep:1,ready:2};
-  const act=all.filter(t=>['new','prep','ready'].includes(t.status)).sort((a,b)=>(PRI[a.status]-PRI[b.status])||a.at.localeCompare(b.at));
-  const done=all.filter(t=>['done','cancel'].includes(t.status)&&dayKey(t.doneAt||t.cancelAt||t.at)===dayKey(new Date())).sort((a,b)=>(b.doneAt||b.at).localeCompare(a.doneAt||a.at)).slice(0,40);
-  const n={new:act.filter(t=>t.status==='new').length,prep:act.filter(t=>t.status==='prep').length,ready:act.filter(t=>t.status==='ready').length};
-  const lst=f==='done'?done:f==='active'?act:act.filter(t=>t.status===f);
-  const late=act.filter(t=>kLvl(t)==='late').length;
-  const tabs=[['active','الكل',act.length],['new','جديد',n.new],['prep','تحضير',n.prep],['ready','جاهز',n.ready],['done','المُسلَّم',done.length]];
-  return `<div class="kh"><div class="khr"><div class="kht"><span class="khi">${ic('flame',22)}</span><div><b>شاشة المطبخ</b><small>${esc(cfg().name||'')}${u?` • ${esc(u.name)}`:''}</small></div></div>
+  const c=kcfg(),u=me(),f=st.kf||'now',keep=Math.max(1,+c.keep||30);
+  const today=ktix().filter(t=>dayKey(t.at)===dayKey(new Date())).sort((a,b)=>b.at.localeCompare(a.at));
+  const cur=today.filter(t=>kMin(t)<keep),old=today.filter(t=>kMin(t)>=keep);
+  const lst=f==='old'?old:cur,newest=cur[0]&&kMin(cur[0])<2?cur[0].id:null;
+  const pcs=today.reduce((a,t)=>a+(t.lines||[]).reduce((x,l)=>x+(+l.q||0),0),0);
+  return `<div class="kh"><div class="khr"><div class="kht"><span class="khi">${ic('flame',22)}</span><div><b>طلبات المطبخ</b><small>${esc(cfg().name||'')}${u?` • ${esc(u.name)}`:''}</small></div></div>
   <div class="row" style="gap:8px"><span class="kclk" id="kClk">${new Date().toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'})}</span>
-  <button class="kib" data-a="kAutoT" aria-pressed="${kAuto()}" aria-label="طباعة تلقائية للتذاكر الجديدة" title="طباعة تلقائية">${ic('print',20)}${kAuto()?'<em></em>':''}</button>
+  <button class="kib" data-a="kAutoT" aria-pressed="${kAuto()}" aria-label="طباعة تلقائية لكل طلب جديد على هذا الجهاز" title="طباعة تلقائية">${ic('print',20)}${kAuto()?'<em></em>':''}</button>
   <button class="kib" data-a="sndOpen" aria-label="الأصوات">${ic('bell',20)}</button>
   <button class="kib kfull" data-a="kFull" aria-label="ملء الشاشة">${ic('grid',20)}</button>
   ${isKitchen()?`<button class="kib" data-a="logout" aria-label="خروج">${ic('lock',20)}</button>`:`<button class="kib" data-a="go" data-v="more" aria-label="رجوع">${ic('back',20)}</button>`}</div></div>
-  <div class="kstats"><div class="ks k1"><b>${n.new}</b><span>جديد</span></div><div class="ks k2"><b>${n.prep}</b><span>قيد التحضير</span></div><div class="ks k3"><b>${n.ready}</b><span>جاهز</span></div><div class="ks k4${late?' on':''}"><b>${late}</b><span>متأخر</span></div></div>
-  <div class="ktabs" role="tablist">${tabs.map(([k,l,x])=>`<button role="tab" class="${f===k?'on':''}" aria-selected="${f===k}" data-a="kTab" data-f="${k}">${l}${x?`<em>${x}</em>`:''}</button>`).join('')}</div></div>
-  ${!c.on?`<div class="banner lo" style="margin:14px 0">${ic('alert',18)}<span>شاشة المطبخ غير مفعّلة. يفعّلها المدير من الإعدادات.</span></div>`:''}
-  ${lst.length?`<div class="kgrid">${lst.map(kCard).join('')}</div>`:`<div class="kempty"><span>${ic(f==='done'?'check':'flame',34)}</span><b>${f==='done'?'لا توجد طلبات مُسلَّمة اليوم':'لا توجد طلبات الآن'}</b><small>${f==='done'?'':'ستظهر الطلبات هنا فور إرسالها من الكاشير أو المنيو، مع تنبيه صوتي.'}</small></div>`}
-  <div id="kPrint" aria-hidden="true"></div>`}
-function kTicketHTML(t){const c=cfg();return `<div class="kp"><div class="kpc">${esc(c.name||'')}</div><div class="kpn">#${esc(t.no)}</div><div class="kpt">${KTY[t.type]||''}${t.extra?' • '+esc(t.type==='local'?'طاولة '+t.extra:t.extra)+'':''}</div>
+  <div class="kstats"><div class="ks k1"><b>${cur.length}</b><span>طلبات حالية</span></div><div class="ks k2"><b>${today.length}</b><span>طلبات اليوم</span></div><div class="ks k3"><b>${pcs}</b><span>قطعة اليوم</span></div></div>
+  <div class="ktabs" role="tablist"><button role="tab" class="${f==='now'?'on':''}" aria-selected="${f==='now'}" data-a="kTab" data-f="now">الطلبات الحالية${cur.length?`<em>${cur.length}</em>`:''}</button><button role="tab" class="${f==='old'?'on':''}" aria-selected="${f==='old'}" data-a="kTab" data-f="old">السابقة اليوم${old.length?`<em>${old.length}</em>`:''}</button></div></div>
+  ${!c.on?`<div class="banner lo" style="margin:14px 0">${ic('alert',18)}<span>طلبات المطبخ غير مفعّلة. يفعّلها المدير من الإعدادات.</span></div>`:''}
+  ${lst.length?`<div class="kgrid">${lst.map(t=>kTicket(t,t.id===newest)).join('')}</div>`:`<div class="kempty"><span>${ic('flame',34)}</span><b>${f==='old'?'لا توجد طلبات سابقة اليوم':'بانتظار الطلبات'}</b><small>${f==='old'?'':'كل فاتورة يصدرها الكاشير تظهر هنا فورًا كتذكرة طلب للتحضير، مع تنبيه صوتي.'}</small></div>`}`}
+function kTicketHTML(t){const c=cfg();return `<div class="kp"><div class="kpc">${esc(c.name||'')}</div><div class="kph">طلب مطبخ</div><div class="kpn">${esc(t.no)}</div><div class="kpt">${KTY[t.type]||''}${t.extra?' • '+esc(t.type==='local'?'طاولة '+t.extra:t.extra):''}</div>
   <div class="kpm"><span>${fdt(t.at)}</span>${t.name?`<span>${esc(t.name)}</span>`:''}</div><hr>
   ${(t.lines||[]).map(l=>`<div class="kpl"><b>${esc(l.q)} ×</b><span>${esc(l.n)}</span></div>`).join('')}
-  ${t.note?`<hr><div class="kpno">ملاحظة: ${esc(t.note)}</div>`:''}<hr><div class="kpf">${(t.lines||[]).reduce((a,l)=>a+(+l.q||0),0)} قطعة${t.by?' • '+esc(t.by):''}</div></div>`}
+  ${t.note?`<hr><div class="kpno">ملاحظة: ${esc(t.note)}</div>`:''}<hr><div class="kpf">${(t.lines||[]).reduce((a,l)=>a+(+l.q||0),0)} قطعة${t.by?' • الكاشير: '+esc(t.by):''}</div></div>`}
 function kPrintTicket(id){const t=S.kitchen&&S.kitchen[id];if(!t)return;let box=document.getElementById('kPrintBox');if(!box){box=document.createElement('div');box.id='kPrintBox';document.body.appendChild(box)}
   box.innerHTML=kTicketHTML({id,...t});const c=()=>document.body.classList.remove('print-kt');document.body.classList.add('print-kt');window.addEventListener('afterprint',c,{once:true});try{window.print()}catch(e){}setTimeout(c,1500)}
+const kForSale=sid=>{const e=Object.entries(S.kitchen||{}).find(([,t])=>t.src==='pos'&&t.ref===sid);return e?e[0]:null};
 let kSeen=null,kTimer=null;
-function kitchenWatch(){if(!['db','local','cvx'].includes(mode)||!authed())return;const all=ktix(),m={};all.forEach(t=>m[t.id]=t.status);
-  if(kSeen===null){kSeen=m;return}
-  const onK=isKitchen()||st.view==='kitchen';
-  const fresh=all.filter(t=>!(t.id in kSeen)&&t.status==='new');const ready=all.filter(t=>kSeen[t.id]&&kSeen[t.id]!=='ready'&&t.status==='ready');kSeen=m;
-  if(onK&&fresh.length){beep('order');try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}toast(`طلب جديد للمطبخ #${fresh[0].no}${fresh.length>1?` (+${fresh.length-1})`:''}`);if(kAuto())setTimeout(()=>kPrintTicket(fresh[0].id),400)}
-  if(!isKitchen()&&ready.length){const t=ready[0];beep('ready');try{navigator.vibrate&&navigator.vibrate([90,50,90])}catch(e){}toast(`المطبخ: الطلب #${t.no} جاهز للتسليم`)}}
-function kTickStart(){if(kTimer)return;kTimer=setInterval(()=>{if(st.view!=='kitchen')return;document.querySelectorAll('.kt .ktime').forEach(el=>{const card=el.closest('.kt'),t=S.kitchen&&S.kitchen[card.dataset.kid];if(!t)return;el.textContent=kAge(t);const lv=kLvl(t);card.classList.toggle('warn',lv==='warn');card.classList.toggle('late',lv==='late')});const k=document.getElementById('kClk');if(k)k.textContent=new Date().toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'})},1000)}
-function mKset(){const c=kcfg();return `${mHd('flame','شاشة المطبخ')}<form data-f="kSave" class="stack">
-  <div class="card stack" style="gap:12px"><label class="row sp" style="font-weight:700"><span><b>تفعيل شاشة المطبخ</b><div class="sub" style="font-weight:500">تصل الطلبات للمطبخ لحظيًا مع تنبيه صوتي وتذكرة تحضير.</div></span><input type="checkbox" name="on" ${c.on?'checked':''} style="width:24px;height:24px;flex:none"></label>
-  <label class="row sp" style="font-weight:700"><span><b>إرسال فواتير الكاشير للمطبخ</b><div class="sub" style="font-weight:500">كل بيع من شاشة الكاشير يصل كتذكرة تحضير.</div></span><input type="checkbox" name="pos" ${c.pos?'checked':''} style="width:24px;height:24px;flex:none"></label>
-  <div class="sub">طلبات المنيو تصل للمطبخ عند قبولها من صفحة الطلبات، وعند ضغط «جاهز» في المطبخ يتحول الطلب إلى جاهز تلقائيًا.</div></div>
-  <div class="card stack"><h2>تنبيه التأخير (بالدقائق)</h2><div class="grid2"><label class="fld">تنبيه أصفر بعد<input class="in" name="warn" inputmode="numeric" value="${esc(c.warn)}"></label><label class="fld">تأخير أحمر بعد<input class="in" name="late" inputmode="numeric" value="${esc(c.late)}"></label></div></div>
-  <div class="banner" style="background:#FFF7ED;color:#9A3412">${ic('user',18)}<span>لجهاز المطبخ: أضف مستخدمًا بصلاحية «المطبخ» من المستخدمين. عند دخوله تفتح شاشة المطبخ مباشرة.</span></div>
+function kitchenWatch(){if(!['db','local','cvx'].includes(mode)||!authed())return;const ids=Object.keys(S.kitchen||{});
+  if(kSeen===null){kSeen=new Set(ids);return}
+  const fresh=ktix().filter(t=>!kSeen.has(t.id)).sort((a,b)=>a.at.localeCompare(b.at));ids.forEach(i=>kSeen.add(i));
+  if((isKitchen()||st.view==='kitchen')&&fresh.length){beep('order');try{navigator.vibrate&&navigator.vibrate([200,80,200])}catch(e){}toast(`طلب جديد للمطبخ رقم ${fresh[fresh.length-1].no}${fresh.length>1?` (+${fresh.length-1})`:''}`);if(kAuto())setTimeout(()=>kPrintTicket(fresh[fresh.length-1].id),400)}}
+function kTickStart(){if(kTimer)return;kTimer=setInterval(()=>{if(st.view!=='kitchen')return;document.querySelectorAll('.kt .kago').forEach(el=>{const t={at:el.dataset.at};el.textContent=kAgo(t)});const k=document.getElementById('kClk');if(k)k.textContent=new Date().toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'})},15000)}
+function mKset(){const c=kcfg();return `${mHd('flame','طلبات المطبخ')}<form data-f="kSave" class="stack">
+  <div class="card stack" style="gap:12px"><label class="row sp" style="font-weight:700"><span><b>تفعيل طلبات المطبخ</b><div class="sub" style="font-weight:500">كل فاتورة يصدرها الكاشير تصل للمطبخ تلقائيًا كتذكرة طلب للتحضير. لا يحتاج المطبخ لعمل أي شيء.</div></span><input type="checkbox" name="on" ${c.on?'checked':''} style="width:24px;height:24px;flex:none"></label>
+  <label class="row sp" style="font-weight:700"><span><b>إرسال فواتير الكاشير</b><div class="sub" style="font-weight:500">وطلبات المنيو تصل عند قبولها من صفحة الطلبات.</div></span><input type="checkbox" name="pos" ${c.pos?'checked':''} style="width:24px;height:24px;flex:none"></label>
+  <label class="row sp" style="font-weight:700"><span><b>طباعة تذكرة المطبخ مع الفاتورة</b><div class="sub" style="font-weight:500">لو عندك طابعة واحدة عند الكاشير: تُطبع تذكرة المطبخ بعد كل بيع.</div></span><input type="checkbox" name="printPos" ${c.printPos?'checked':''} style="width:24px;height:24px;flex:none"></label></div>
+  <div class="card stack"><label class="fld">مدة بقاء الطلب في «الحالية» (بالدقائق)<input class="in" name="keep" inputmode="numeric" value="${esc(c.keep)}"></label><div class="sub">بعدها ينتقل الطلب تلقائيًا إلى «السابقة اليوم».</div></div>
+  <div class="banner" style="background:#FFF7ED;color:#9A3412">${ic('user',18)}<span>لشاشة المطبخ: أضف مستخدمًا بصلاحية «المطبخ» من المستخدمين. عند دخوله تظهر الطلبات مباشرة.</span></div>
   <button class="btn p big" type="submit">${ic('check')}حفظ</button></form>`}
-Object.assign(F,{kSave:async fd=>{const on=!!fd.get('on'),pos=!!fd.get('pos');let w=Math.round(+normDig(fd.get('warn'))||8),l=Math.round(+normDig(fd.get('late'))||15);w=Math.min(Math.max(w,1),120);l=Math.min(Math.max(l,w+1),240);
-  await put('meta','kitchen',{on,pos,warn:w,late:l});st.modal=null;render();toast(on?'تم تفعيل شاشة المطبخ':'تم إيقاف شاشة المطبخ')}});
+Object.assign(F,{kSave:async fd=>{const on=!!fd.get('on'),pos=!!fd.get('pos'),printPos=!!fd.get('printPos');let keep=Math.round(+normDig(fd.get('keep'))||30);keep=Math.min(Math.max(keep,1),720);
+  await put('meta','kitchen',{on,pos,printPos,keep});st.modal=null;render();toast(on?'تم تفعيل طلبات المطبخ':'تم إيقاف طلبات المطبخ')}});
 Object.assign(A,{
   kSetOpen:()=>{st.modal={type:'kset'};renderModal()},
   kTab:d=>{st.kf=d.f;render()},
   kFull:()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){toast('ملء الشاشة غير مدعوم هنا',1)}},
-  kAutoT:()=>{const v=!kAuto();try{localStorage.setItem('pos_kauto',v?'1':'0')}catch(e){}render();toast(v?'ستُطبع التذاكر الجديدة تلقائيًا على هذا الجهاز':'أُوقفت الطباعة التلقائية')},
+  kAutoT:()=>{const v=!kAuto();try{localStorage.setItem('pos_kauto',v?'1':'0')}catch(e){}render();toast(v?'ستُطبع كل تذكرة جديدة تلقائيًا على هذا الجهاز':'أُوقفت الطباعة التلقائية')},
   kPrint:d=>kPrintTicket(d.id),
-  kChk:async d=>{const t=S.kitchen[d.id];if(!t)return;const s=new Set(t.chk||[]),i=+d.i;s.has(i)?s.delete(i):s.add(i);try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}await put('kitchen',d.id,{...t,chk:[...s]});render()},
-  kSet:async d=>{const t=S.kitchen[d.id];if(!t)return;const s=d.s,upd={...t,status:s,[s+'At']:now()};if(s==='ready'&&t.status==='done')delete upd.doneAt;
-    if(s==='ready')upd.chk=(t.lines||[]).map((_,i)=>i);
-    await put('kitchen',d.id,upd);
-    if(t.src==='order'&&S.orders&&S.orders[t.ref]){const o=S.orders[t.ref];if(s==='prep'&&o.status==='new')await put('orders',t.ref,{...o,status:'prep',prepAt:now()});else if(s==='ready'&&['new','prep'].includes(o.status))await put('orders',t.ref,{...o,status:'ready',readyAt:now()})}
-    try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}if(s==='ready')beep('ready',1);render();toast(`#${t.no}: ${KST[s][0]}`)}
+  kPrintSale:d=>{const k=kForSale(d.id);if(k)kPrintTicket(k);else toast('لا توجد تذكرة مطبخ لهذه الفاتورة',1)}
 });
-
 init();
 }
 </script>
