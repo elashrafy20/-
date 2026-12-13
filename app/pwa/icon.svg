@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1E3A8A"/><stop offset=".55" stop-color="#172554"/><stop offset="1" stop-color="#0B1530"/>
+    </linearGradient>
+    <radialGradient id="gl" cx=".78" cy=".12" r=".7">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity=".55"/><stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E8EEF8"/></linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="26" stdDeviation="30" flood-color="#020617" flood-opacity=".45"/></filter>
+    <filter id="sh2" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#042F2E" flood-opacity=".45"/></filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#gl)"/>
+  <circle cx="140" cy="930" r="260" fill="#fff" opacity=".04"/>
+  <g filter="url(#sh)">
+    <path d="M312 214h400a36 36 0 0 1 36 36v548l-50-30-50 30-50-30-50 30-50-30-50 30-50-30-50 30-50-30-32 19V250a36 36 0 0 1 36-36z" fill="url(#pp)"/>
+  </g>
+  <rect x="372" y="300" width="280" height="30" rx="15" fill="#172554"/>
+  <rect x="452" y="372" width="200" height="22" rx="11" fill="#CBD5E1"/>
+  <rect x="412" y="424" width="240" height="22" rx="11" fill="#CBD5E1"/>
+  <rect x="482" y="476" width="170" height="22" rx="11" fill="#CBD5E1"/>
+  <rect x="372" y="556" width="280" height="6" rx="3" fill="#E2E8F0"/>
+  <rect x="522" y="600" width="130" height="34" rx="12" fill="#2563EB"/>
+  <rect x="372" y="600" width="112" height="34" rx="12" fill="#172554"/>
+  <g filter="url(#sh2)">
+    <circle cx="704" cy="742" r="118" fill="#14B8A6"/>
+    <circle cx="704" cy="742" r="118" fill="none" stroke="#fff" stroke-width="14" opacity=".9"/>
+    <path d="M650 744l38 38 74-80" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
