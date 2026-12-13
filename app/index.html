@@ -1697,7 +1697,7 @@ async function confirmPay(){
   try{navigator.vibrate&&navigator.vibrate([18,30,18])}catch(e){}try{beep('sent',0)}catch(e){}
   st.cart=[];st.disc='';st.dt='amt';st.cust='';st.note='';st.q='';
   const wasOrder=!!st._stash;if(st._stash){Object.assign(st,st._stash);st._stash=null}
-  st.modal={type:'receipt',id,fresh:true};render();{const kp=kNew&&kcfg().printPos;if(autoPrint()){if(kp)window.addEventListener('afterprint',()=>setTimeout(()=>kPrintTicket(kNew),300),{once:true});setTimeout(()=>A.printRc(),350)}else if(kp)setTimeout(()=>kPrintTicket(kNew),350)}toast(wasOrder?'تم تحصيل الطلب وحفظ الفاتورة '+no:'تم حفظ الفاتورة '+no);
+  st.modal={type:'receipt',id,fresh:true};render();{const kp=kNew&&(kcfg().printPos||prnCfg().ktAuto&&prnRoute('kt'));if(prnRoute('rc')||(kp&&prnRoute('kt'))){setTimeout(async()=>{if(autoPrint()){if(prnRoute('rc'))await qzPrintReceipt(id);else A.printRc()}if(kp)kPrintTicket(kNew)},300)}else if(autoPrint()){if(kp)window.addEventListener('afterprint',()=>setTimeout(()=>kPrintTicket(kNew),300),{once:true});setTimeout(()=>A.printRc(),350)}else if(kp)setTimeout(()=>kPrintTicket(kNew),350)}toast(wasOrder?'تم تحصيل الطلب وحفظ الفاتورة '+no:'تم حفظ الفاتورة '+no);
 }
 
 /* ---------- الإيصال ---------- */
@@ -2083,6 +2083,7 @@ function vSettings(){
   const c=cfg();
   return `${backHead('الإعدادات','')}
   <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="loySetOpen"><span class="th" style="background:#F0FDFA;color:#0F766E">${ic('award')}</span><span class="g1"><b>نقاط الولاء</b><div class="sub" style="font-size:12px">${loyCfg().on?`مفعّلة • ${loyCfg().earn} نقطة لكل 1 ${curName()} • كل 1000 نقطة = ${fmt(loyCfg().val)}`:'متوقفة • كافئ عملاءك بنقاط على مشترياتهم'}</div></span>${loyCfg().on?'<span class="badge ok">مفعّلة</span>':''}${ic('back',18)}</button>
+  <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="prnOpen"><span class="th" style="background:#EFF6FF;color:var(--blue)">${ic('print')}</span><span class="g1"><b>الطابعات الحرارية</b><div class="sub">${(()=>{const p=prnCfg();return p.on?`مباشرة • ${p.rc?'الفواتير ✓':'الفواتير —'} • ${p.kt?'المطبخ ✓':'المطبخ —'}`:'نافذة الطباعة العادية'})()}</div></span>${ic('back',18)}</button>
   <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="kSetOpen"><span class="th" style="background:#FFF7ED;color:#C2410C">${ic('flame')}</span><span class="g1"><b>طلبات المطبخ</b><div class="sub">${kcfg().on?'مفعّلة • كل فاتورة تصل للمطبخ لحظيًا':'غير مفعّلة'}</div></span>${ic('back',18)}</button>
   <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="sndOpen"><span class="th" style="background:#EFF6FF;color:var(--blue)">${ic('bell')}</span><span class="g1"><b>الأصوات والتنبيهات</b><div class="sub" style="font-size:12px">${sndCfg().on?'مفعّلة':'متوقفة'} • صوت الطلبات الجديدة والمنيو</div></span>${ic('back',18)}</button>
   <div class="card stack" style="margin-bottom:12px;gap:10px"><div class="row" style="gap:10px"><span class="th" style="background:#F5F3FF;color:#6D28D9">${ic('shield')}</span><span class="g1"><b>النسخ الاحتياطي ونقل البيانات</b><div class="sub">${mode==='cvx'?'بياناتك محفوظة سحابيًا وتتزامن لحظيًا بين كل الأجهزة.':'صدّر نسخة من كل بياناتك لنقلها إلى النسخة المنشورة أو للاحتفاظ بها.'}</div></span></div>
@@ -2121,7 +2122,7 @@ function renderModal(){
   const m=st.modal;const fb=document.querySelector('.nav .fab');if(fb){const o=!!(m&&m.type==='quick');fb.classList.toggle('open',o);fb.setAttribute('aria-expanded',o)}
   if(!m){$('#modal').innerHTML='';st._mt=null;if(st._stash){Object.assign(st,st._stash);st._stash=null;if(st.view==='sale')render()}return}
   const key=m.type+'|'+(m.id||'');const fresh=st._mt!==key;st._mt=key;
-  const B={qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
+  const B={qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,prn:mPrn,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
   const LG=new Set(['product','coupon','catEdit','featPick','bulk','menuItem','order','drv','ret','quick','purchase','purView','mprod','basket']);
   $('#modal').innerHTML=`<div class="ov${fresh?' anim':''}" data-a="ovClose"><div class="md${m.type==='cart'||m.type==='basket'?' full':''}${m.type==='quick'?' qmd':''}${m.type==='pay'?' paymd':''}${LG.has(m.type)?' md-lg':''}" role="dialog" aria-modal="true">${B()}</div></div>`;
   if(fresh&&WIDE()&&['product','customer','user','coupon','catEdit','adjust'].includes(m.type)){setTimeout(()=>{const inp=document.querySelector('.md form input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio])');if(inp)inp.focus()},30)}
@@ -2145,7 +2146,7 @@ const A={
   clearSq:()=>{st.q='';const i=$('#sq');if(i){i.value='';i.focus()}const x=$('#sqClr');if(x)x.hidden=true;const g=$('#grid');if(g)g.innerHTML=gridHTML()},
   discPre:d=>{if(st.dt==='pct'&&st.disc===d.v){st.disc=''}else{st.dt='pct';st.disc=d.v}render()},
   payQuick:d=>{if(!st.cart.length||!openShift()){toast(openShift()?'السلة فارغة':'افتح وردية أولًا',1);return}st.modal={type:'pay',method:d.m||'cash',recv:'',split:false,parts:Object.keys(PM).map(m=>({m,a:''}))};renderModal();if(d.m==='cash')setTimeout(()=>{const i=document.querySelector('[data-i="recv"]');if(i)i.focus()},50)},
-  printRc:()=>{const c=()=>document.body.classList.remove('print-rc');document.body.classList.add('print-rc');window.addEventListener('afterprint',c,{once:true});window.print();setTimeout(c,1500)},
+  printRc:()=>{if(prnRoute('rc')){const id=st.modal&&st.modal.id;if(id&&S.sales[id]){qzPrintReceipt(id);return}}const c=()=>document.body.classList.remove('print-rc');document.body.classList.add('print-rc');window.addEventListener('afterprint',c,{once:true});window.print();setTimeout(c,1500)},
   focusScan:()=>{const i=$('#sq');if(i){i.value='';st.q='';i.focus()}},
   hold:async()=>{if(!st.cart.length)return;const id=st.heldId||uid();await put('held',id,{at:now(),cart:st.cart,disc:st.disc,dt:st.dt,cust:st.cust,note:st.note,coupon:st.coupon||null});st.cart=[];st.disc='';st.cust='';st.note='';st.heldId=null;st.coupon=null;render();toast('تم تعليق الفاتورة')},
   heldList:()=>{st.modal={type:'held'};renderModal()},
@@ -3767,7 +3768,7 @@ function kTicketHTML(t){const c=cfg();return `<div class="kp"><div class="kpc">$
   <div class="kpm"><span>${fdt(t.at)}</span>${t.name?`<span>${esc(t.name)}</span>`:''}</div><hr>
   ${(t.lines||[]).map(l=>`<div class="kpl"><b>${esc(l.q)} ×</b><span>${esc(l.n)}</span></div>`).join('')}
   ${t.note?`<hr><div class="kpno">ملاحظة: ${esc(t.note)}</div>`:''}<hr><div class="kpf">${(t.lines||[]).reduce((a,l)=>a+(+l.q||0),0)} قطعة${t.by?' • الكاشير: '+esc(t.by):''}</div></div>`}
-function kPrintTicket(id){const t=S.kitchen&&S.kitchen[id];if(!t)return;let box=document.getElementById('kPrintBox');if(!box){box=document.createElement('div');box.id='kPrintBox';document.body.appendChild(box)}
+function kPrintTicket(id){const t=S.kitchen&&S.kitchen[id];if(!t)return;if(prnRoute('kt')){qzPrintTicket(id);return}let box=document.getElementById('kPrintBox');if(!box){box=document.createElement('div');box.id='kPrintBox';document.body.appendChild(box)}
   box.innerHTML=kTicketHTML({id,...t});const c=()=>document.body.classList.remove('print-kt');document.body.classList.add('print-kt');window.addEventListener('afterprint',c,{once:true});try{window.print()}catch(e){}setTimeout(c,1500)}
 const kForSale=sid=>{const e=Object.entries(S.kitchen||{}).find(([,t])=>t.src==='pos'&&t.ref===sid);return e?e[0]:null};
 let kSeen=null,kTimer=null;
@@ -3793,6 +3794,76 @@ Object.assign(A,{
   kPrint:d=>kPrintTicket(d.id),
   kPrintSale:d=>{const k=kForSale(d.id);if(k)kPrintTicket(k);else toast('لا توجد تذكرة مطبخ لهذه الفاتورة',1)}
 });
+/* ---------- الطباعة المباشرة على الطابعات الحرارية (QZ Tray) ---------- */
+const prnCfg=()=>{try{return Object.assign({on:false,rc:'',kt:'',w:80,ktAuto:true},JSON.parse(localStorage.getItem('pos_prn')||'{}'))}catch(e){return {on:false,rc:'',kt:'',w:80,ktAuto:true}}};
+const prnSet=o=>{try{localStorage.setItem('pos_prn',JSON.stringify(Object.assign(prnCfg(),o)))}catch(e){}};
+const prnRoute=k=>{const c=prnCfg();return !!(c.on&&c[k])};
+let qzLoad=null,qzList=null;
+function qzScript(){if(window.qz)return Promise.resolve();if(qzLoad)return qzLoad;qzLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qz-tray@2.3.0/qz-tray.js';s.onload=ok;s.onerror=()=>{qzLoad=null;no(new Error('LOAD'))};document.head.appendChild(s)});return qzLoad}
+async function qzConn(){await qzScript();if(!window.qz)throw new Error('LOAD');
+  if(!qzConn.sec){qz.security.setCertificatePromise((res)=>res());qz.security.setSignaturePromise(()=>(res)=>res());qzConn.sec=1}
+  if(!qz.websocket.isActive())await qz.websocket.connect({retries:1,delay:1});return qz}
+function qzErr(e){const m=String(e&&e.message||e||'');return m==='LOAD'?'تعذّر تحميل مكتبة الطباعة، تحقق من الإنترنت':/Unable to establish|connect|closed|refused/i.test(m)?'برنامج QZ Tray غير شغّال على هذا الجهاز':/blocked|denied|reject/i.test(m)?'تم رفض الإذن في QZ Tray، اضغط Allow':/not found|printer/i.test(m)?'الطابعة غير موجودة، اخترها من إعدادات الطابعات':'تعذّرت الطباعة: '+m.slice(0,80)}
+/* رسم المستند على Canvas بعرض الطابعة (80مم=576 نقطة، 58مم=384) بخط Cairo لدعم العربية بدقة */
+function cvDoc(W){const cv=document.createElement('canvas');cv.width=W;cv.height=6000;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,6000);x.fillStyle='#000';x.textBaseline='top';
+  const P=Math.round(W*0.035),D={cv,x,W,P,y:Math.round(W*0.03)};
+  D.f=(sz,wt)=>{x.font=`${wt||600} ${Math.round(sz*W/576)}px Cairo, "Segoe UI", Tahoma, sans-serif`;return Math.round(sz*W/576)};
+  D.wrap=(t,maxW)=>{const ws=String(t||'').split(/\s+/);const L=[];let cur='';ws.forEach(w=>{const tr=cur?cur+' '+w:w;if(x.measureText(tr).width>maxW&&cur){L.push(cur);cur=w}else cur=tr});if(cur)L.push(cur);return L.length?L:['']};
+  D.text=(t,sz,wt,al)=>{const h=D.f(sz,wt);const L=D.wrap(t,W-2*P);L.forEach(l=>{x.direction='rtl';x.textAlign=al||'right';x.fillText(l,al==='center'?W/2:al==='left'?P:W-P,D.y);D.y+=Math.round(h*1.45)})};
+  D.row=(r,l,sz,wt)=>{const h=D.f(sz,wt);x.direction='ltr';x.textAlign='left';x.fillText(String(l),P,D.y);const lw=x.measureText(String(l)).width;x.direction='rtl';x.textAlign='right';const L=D.wrap(r,W-2*P-lw-16);L.forEach((t,i)=>{x.fillText(t,W-P,D.y);D.y+=Math.round(h*1.45)});if(!L.length)D.y+=Math.round(h*1.45)};
+  D.hr=(dash)=>{D.y+=Math.round(W*0.012);x.save();x.strokeStyle='#000';x.lineWidth=Math.max(2,Math.round(W/288));if(dash!==false)x.setLineDash([Math.round(W/64),Math.round(W/96)]);x.beginPath();x.moveTo(P,D.y);x.lineTo(W-P,D.y);x.stroke();x.restore();D.y+=Math.round(W*0.022)};
+  D.gap=n=>{D.y+=Math.round((n||10)*W/576)};
+  D.box=(t,sz)=>{const h=D.f(sz,800);const bh=Math.round(h*1.7);x.save();x.lineWidth=Math.max(3,Math.round(W/192));x.strokeRect(P,D.y,W-2*P,bh);x.restore();x.direction='rtl';x.textAlign='center';x.fillText(t,W/2,D.y+Math.round((bh-h*1.3)/2));D.y+=bh+Math.round(W*0.02)};
+  D.done=()=>{D.y+=Math.round(W*0.06);const o=document.createElement('canvas');o.width=W;o.height=D.y;const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,W,D.y);ox.drawImage(cv,0,0);return o.toDataURL('image/png').split(',')[1]};
+  D.img=async(svg,size)=>{if(!svg)return;await new Promise(r=>{const im=new Image();im.onload=()=>{x.imageSmoothingEnabled=false;x.drawImage(im,(W-size)/2,D.y,size,size);D.y+=size+Math.round(W*0.02);r()};im.onerror=r;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg width="'+size+'" height="'+size+'" '))})};
+  return D}
+const pdt=(iso,only)=>{const d=new Date(iso),z=n=>String(n).padStart(2,'0'),t=`${z(d.getHours())}:${z(d.getMinutes())}`;return only?t:`${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())}  ${t}`};
+async function cvFonts(){try{await Promise.all([document.fonts.load('800 24px Cairo'),document.fonts.load('600 20px Cairo'),document.fonts.load('400 18px Cairo')])}catch(e){}}
+async function cvReceipt(s,W){await cvFonts();const c=s.seller||cfg(),g=cfg(),cn=c.cur==='EGP'?'ج.م':'ر.س',D=cvDoc(W),m=n=>fmt(n)+' '+cn;
+  D.text(c.name||'',30,800,'center');if(c.vatNo)D.text('الرقم الضريبي: '+c.vatNo,18,600,'center');if(c.addr)D.text(c.addr,17,500,'center');if(c.phone)D.text(c.phone,17,500,'center');
+  D.gap(6);D.box(c.vatNo&&c.cur!=='EGP'?'فاتورة ضريبية مبسطة':'فاتورة مبيعات',22);
+  D.row('رقم الفاتورة',s.no,19,700);D.row('التاريخ',pdt(s.at),18,500);if(s.by)D.row('الكاشير',s.by,18,500);if(s.custName)D.row('العميل',s.custName,18,600);if(s.orderNo)D.row('رقم الطلب','#'+s.orderNo,18,600);
+  D.hr();
+  s.lines.forEach(l=>{D.text(l.name,20,700,'right');D.row(`${l.qty} × ${fmt(l.price)}`,fmt(l.price*l.qty),18,500);D.gap(4)});
+  D.hr();
+  D.row('المجموع',m(s.sub),19,600);if(+s.disc)D.row('الخصم','- '+m(s.disc),19,600);D.row('الإجمالي قبل الضريبة',m(r2(s.total-s.vat)),18,500);D.row(`ضريبة القيمة المضافة ${s.rate}%`,m(s.vat),18,500);
+  D.hr(false);D.row('الإجمالي',m(s.total),28,800);D.hr(false);
+  (s.payments||[]).forEach(p=>D.row(PM[p.m]?PM[p.m][0]:p.m,m(p.a),18,600));if(+s.recv)D.row('المستلم',m(s.recv),18,500);if(+s.change)D.row('الباقي',m(s.change),18,600);if(+s.due)D.row('المتبقي آجل'+(s.dueDate?' • '+s.dueDate:''),m(s.due),19,800);
+  try{const Q=rcQrs(s,4);if(Q.zat||Q.link||Q.fb){D.gap(10);await D.img(Q.zat||Q.fb||Q.link,Math.round(W*0.42));if(Q.zat&&Q.link){D.text('امسح الرمز التالي لعرض فاتورتك',16,600,'center');await D.img(Q.link,Math.round(W*0.36))}}}catch(e){}
+  D.gap(6);if(g.footer)D.text(g.footer,19,700,'center');return D.done()}
+async function cvTicket(t,W){await cvFonts();const c=cfg(),D=cvDoc(W);
+  D.text(c.name||'',20,700,'center');D.text('طلب مطبخ',22,800,'center');D.text(String(t.no),64,800,'center');
+  D.box((KTY[t.type]||'')+(t.extra?' • '+(t.type==='local'?'طاولة '+t.extra:t.extra):''),24);
+  D.row(t.name||'الوقت',pdt(t.at,1),18,600);D.hr();
+  (t.lines||[]).forEach(l=>{D.row(l.n,l.q+' ×',28,800);D.gap(4)});
+  if(t.note){D.hr();D.text('ملاحظة: '+t.note,22,800,'right')}
+  D.hr();D.text(`${(t.lines||[]).reduce((a,l)=>a+(+l.q||0),0)} قطعة${t.by?' • الكاشير: '+t.by:''}`,16,600,'center');return D.done()}
+async function qzSend(printer,b64,W,mm,name){const q=await qzConn();const hmm=null;const cfgQ=q.configs.create(printer,{units:'mm',size:{width:mm},margins:0,scaleContent:true,rasterize:true,colorType:'blackwhite',interpolation:'nearest-neighbor',jobName:name||'POS'});
+  await q.print(cfgQ,[{type:'pixel',format:'image',flavor:'base64',data:b64}])}
+async function qzPrintReceipt(id){const s=S.sales[id];if(!s)return;const c=prnCfg(),W=c.w==58?384:576;try{const b=await cvReceipt(s,W);await qzSend(c.rc,b,W,c.w==58?58:80,'فاتورة '+s.no);toast('تمت طباعة الفاتورة')}catch(e){toast(qzErr(e),1)}}
+async function qzPrintTicket(id){const t=S.kitchen&&S.kitchen[id];if(!t)return;const c=prnCfg(),W=c.w==58?384:576;try{const b=await cvTicket(t,W);await qzSend(c.kt,b,W,c.w==58?58:80,'مطبخ '+t.no);toast('أُرسلت تذكرة المطبخ للطابعة')}catch(e){toast(qzErr(e),1)}}
+function mPrn(){const c=prnCfg(),L=qzList,opt=(v)=>`<option value="">— بدون (نافذة الطباعة العادية) —</option>${(L||[]).map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}${v&&L&&!L.includes(v)?`<option selected>${esc(v)}</option>`:''}`;
+  return `${mHd('print','الطابعات الحرارية')}<form data-f="prnSave" class="stack">
+  <div class="banner" style="background:#EFF6FF;color:#1E3A8A;align-items:flex-start">${ic('alert',18)}<span>للطباعة المباشرة بدون نافذة على أكثر من طابعة (USB و Wi‑Fi) ثبّت برنامج <b>QZ Tray</b> المجاني على جهاز الويندوز وشغّله، ثم اضغط «بحث عن الطابعات». الإعداد خاص بهذا الجهاز فقط.</span></div>
+  <div class="card stack" style="gap:12px"><label class="row sp" style="font-weight:700"><span><b>تفعيل الطباعة المباشرة</b><div class="sub" style="font-weight:500">بدون نافذة الطباعة، وكل مستند يذهب لطابعته.</div></span><input type="checkbox" name="on" ${c.on?'checked':''} style="width:24px;height:24px;flex:none"></label>
+  <button type="button" class="btn" data-a="prnFind">${ic('search',18)}${L?`تحديث قائمة الطابعات (${L.length})`:'بحث عن الطابعات'}</button>
+  <label class="fld">طابعة فواتير الكاشير (المتصلة بالجهاز)<select class="in" name="rc">${opt(c.rc)}</select></label>
+  <label class="fld">طابعة المطبخ (Wi‑Fi)<select class="in" name="kt">${opt(c.kt)}</select></label>
+  <label class="fld">عرض الورق<select class="in" name="w"><option value="80" ${c.w!=58?'selected':''}>80 مم</option><option value="58" ${c.w==58?'selected':''}>58 مم</option></select></label>
+  <label class="row sp" style="font-weight:700"><span><b>طباعة تذكرة المطبخ تلقائيًا بعد كل بيع</b><div class="sub" style="font-weight:500">من هذا الجهاز إلى طابعة المطبخ مباشرة.</div></span><input type="checkbox" name="ktAuto" ${c.ktAuto?'checked':''} style="width:24px;height:24px;flex:none"></label></div>
+  <div class="grid2"><button type="button" class="btn" data-a="prnTest" data-k="rc">${ic('print',18)}تجربة الفواتير</button><button type="button" class="btn" data-a="prnTest" data-k="kt">${ic('flame',18)}تجربة المطبخ</button></div>
+  <a class="btn" href="https://qz.io/download/" target="_blank" rel="noopener">${ic('dl',18)}تحميل QZ Tray للويندوز</a>
+  <button class="btn p big" type="submit">${ic('check')}حفظ</button></form>`}
+function prnForm(){const f=document.querySelector('form[data-f=prnSave]');if(!f)return null;return {on:f.elements.on.checked,rc:f.elements.rc.value,kt:f.elements.kt.value,w:+f.elements.w.value,ktAuto:f.elements.ktAuto.checked}}
+Object.assign(F,{prnSave:async fd=>{prnSet({on:!!fd.get('on'),rc:fd.get('rc')||'',kt:fd.get('kt')||'',w:+fd.get('w')||80,ktAuto:!!fd.get('ktAuto')});st.modal=null;render();toast('تم حفظ إعدادات الطابعات على هذا الجهاز')}});
+Object.assign(A,{
+  prnOpen:()=>{st.modal={type:'prn'};renderModal()},
+  prnFind:async()=>{const keep=prnForm();toast('جاري البحث عن الطابعات…');try{const q=await qzConn();qzList=await q.printers.find();if(keep)prnSet(keep);renderModal();toast(qzList.length?`تم العثور على ${qzList.length} طابعة`:'لم يتم العثور على طابعات',!qzList.length)}catch(e){toast(qzErr(e),1)}},
+  prnTest:async d=>{const v=prnForm();if(!v)return;const name=v[d.k];if(!name){toast('اختر الطابعة أولًا',1);return}const W=v.w==58?384:576;
+    try{await cvFonts();const D=cvDoc(W);D.text(cfg().name||'نظام الكاشير',28,800,'center');D.box(d.k==='rc'?'تجربة طابعة الفواتير':'تجربة طابعة المطبخ',22);D.text('الطباعة المباشرة تعمل بنجاح ✓',20,700,'center');D.row('الطابعة',name,16,600);D.row('الوقت',pdt(now()),16,500);D.hr();D.text('١٢٣٤٥٦٧٨٩٠ • 1234567890',18,600,'center');
+      await qzSend(name,D.done(),W,v.w==58?58:80,'تجربة');toast('أُرسلت صفحة التجربة')}catch(e){toast(qzErr(e),1)}}
+});
+
 init();
 }
 </script>
