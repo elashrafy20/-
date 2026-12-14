@@ -1720,6 +1720,7 @@ textarea.in.flash{animation:aFlash .9s ease}@keyframes aFlash{0%{background:#ECF
 }
 @media (max-width:360px){.nav button{font-size:9.5px}.nav .nico{width:42px}}
 @media (prefers-reduced-motion:reduce){.nav .nico,.nav .nb{animation:none;transition:none}}
+.sdlv{margin:2px 0 2px}.sdlv .dlvbox{margin:0}
 /* ===== موقع البصمة ===== */
 .geos{border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;background:#fff}
 .geok{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#ECFDF5;color:#047857}.geok .g1{display:flex;flex-direction:column;min-width:0}.geok b{font-size:13.5px}.geok small{font-size:12px;color:#065F46}.geok.no{background:#FFFBEB;color:#B45309}.geok.no small{color:#92400E}
@@ -1945,6 +1946,7 @@ function vSale(){
   <div class="row sp"><div class="g1"><div class="tt">بيع جديد</div>${sh?`<span class="pill ok"><i></i>الوردية مفتوحة${wide&&u?' • '+esc(u.name):''}</span>`:`<span class="pill lo"><i></i>لا توجد وردية مفتوحة</span>`}</div>
   <div class="row">${held.length?`<button class="ib sm" data-a="heldList" aria-label="الفواتير المعلّقة (${held.length})" title="الفواتير المعلّقة (F9)">${ic('list')}<span class="ct">${held.length}</span></button>`:''}${wide?'':`<button class="btn" style="min-height:44px;padding:0 14px" data-a="hold" ${st.cart.length?'':'disabled'}>${ic('pause',18)}تعليق</button>`}</div></div>
   <div class="row"><label class="srch">${ic('search')}<span style="position:absolute;width:1px;height:1px;overflow:hidden">بحث أو باركود</span><input id="sq" data-i="q" value="${esc(st.q)}" placeholder="ابحث أو امسح الباركود" autocomplete="off" enterkeyhint="search"><button type="button" id="sqClr" class="sqclr" data-a="clearSq" aria-label="مسح البحث" ${st.q?'':'hidden'}>${ic('x',16)}</button></label><button class="scanb" data-a="camScan" aria-label="مسح الباركود بالكاميرا" title="مسح بالكاميرا">${ic('scan',22)}</button></div>
+  ${wide?'':`<div class="sdlv">${dlvBox()}</div>`}
   ${cs.length?`<div class="chips"><button class="chip ${st.cat==='all'?'on':''}" data-a="cat" data-c="all">الكل<i class="cn">${allP.length}</i></button>${cs.map(c=>`<button class="chip ${st.cat===c?'on':''}" data-a="cat" data-c="${esc(c)}">${esc(c)}<i class="cn">${catN[c]||0}</i></button>`).join('')}</div>`:''}
   ${wide?`<div class="skbd" aria-hidden="true"><span><kbd>F2</kbd>بحث / باركود</span><span><kbd>F4</kbd>إتمام الدفع</span><span><kbd>F8</kbd>تعليق</span><span><kbd>F9</kbd>المعلّقة</span></div>`:''}
   </div>
