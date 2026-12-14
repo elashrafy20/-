@@ -3,7 +3,7 @@ import { v, ConvexError } from "convex/values";
 
 const COLS = [
   "products", "customers", "sales", "returns", "expenses", "shifts", "moves", "held",
-  "meta", "cats", "orders", "users", "coupons", "purchases", "cpays", "kitchen",
+  "meta", "cats", "orders", "users", "coupons", "purchases", "cpays", "kitchen", "safe",
 ] as const;
 
 const colV = v.union(...COLS.map((c) => v.literal(c)));
