@@ -1890,6 +1890,7 @@ body.lvmode{background:#fff}
 .nsx{display:none}
 @media (min-width:1024px){
   .nav>div{overflow-y:auto;scrollbar-width:thin}
+  .nav>div>button,.nav>div>.nsx{flex-shrink:0}
   .nsx{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
   .nsxh{font-size:12px;font-weight:800;color:#94A3B8;padding:2px 12px 6px}
   .nav .nsx button{height:40px;font-size:14px;font-weight:600;gap:10px;color:#475569}
@@ -1897,6 +1898,23 @@ body.lvmode{background:#fff}
   .nav .nsx button.son{background:#EFF6FF;color:var(--navy);font-weight:800}
 }
 @media (min-width:1024px) and (max-height:740px){.nav .nsx button{height:36px;font-size:13.5px}}
+
+/* ===== أقسام قابلة للطي ===== */
+@media (min-width:1024px){
+  .nav .nsx .nsxh{display:flex;align-items:center;justify-content:space-between;gap:8px;height:40px;padding:0 10px 0 12px;font-size:13px;font-weight:800;color:#64748B;border-radius:12px;position:relative}
+  .nav .nsx .nsxh:hover{background:#F5F7FA}
+  .nsxp{width:28px;height:28px;border-radius:9px;background:#EFF6FF;color:var(--blue);display:grid;place-items:center;transition:background .2s,color .2s}.nsxp svg{transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+  .nsx.open .nsxp{background:var(--blue);color:#fff}.nsx.open .nsxp svg{transform:rotate(135deg)}
+  .nsxd{width:8px;height:8px;border-radius:50%;background:#EF4444;margin-inline-end:auto;margin-inline-start:6px}
+  .nsxl{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1)}
+  .nsxl{display:flex;flex-direction:column;gap:2px;overflow:hidden;max-height:0;opacity:0;transition:max-height .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+  .nsx.open .nsxl{max-height:640px;opacity:1}
+  .nsx:not(.open) .nsxl:has(.son){max-height:44px;opacity:1}
+  .nsx:not(.open) .nsxl button:not(.son){display:none}
+  .nsx.open .nsxl button{animation:nsxIn .3s both}
+  .nsx.open .nsxl button:nth-child(2){animation-delay:.02s}.nsx.open .nsxl button:nth-child(3){animation-delay:.04s}.nsx.open .nsxl button:nth-child(4){animation-delay:.06s}.nsx.open .nsxl button:nth-child(5){animation-delay:.08s}.nsx.open .nsxl button:nth-child(6){animation-delay:.1s}.nsx.open .nsxl button:nth-child(n+7){animation-delay:.12s}
+  @keyframes nsxIn{from{opacity:0;transform:translateX(10px)}}
+}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
 
@@ -2056,7 +2074,8 @@ function renderNav(){
   if(!renderNav.hp){renderNav.hp=1;$('#nav').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('on'))try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},{passive:true})}
   const adm=isAdmin(),sx=[['shift','clock','الوردية'],['invoices','rec','الفواتير'],['returns','undo','المرتجعات'],['purchases','bag','المشتريات'],['expenses','wallet','المصروفات'],['customers','users','العملاء'],['safe','lock','الخزينة',1],['staff','fp','الموظفين',1],['bills','rec','الالتزامات',1],['month','chart','صافي الشهر',1],['settings','set','الإعدادات',1]].filter(x=>!x[3]||adm);
   const hp=mode==='loading'?0:(adm?hrPending().length:0);
-  const sec=`<div class="nsx" role="group" aria-label="أقسام سريعة"><span class="nsxh">أقسام</span>${sx.map(([k,i,t])=>{const on=st.view==='more'&&(st.sub===k||(k==='staff'&&st.sub==='emp'));return `<button data-a="go" data-v="more" data-s="${k}" class="${on?'son':''}" ${on?'aria-current="page"':''}><span class="nico">${ic(i,18)}${k==='staff'&&hp?`<span class="nb" style="background:#EF4444" aria-hidden="true">${hp}</span>`:''}</span><span>${t}</span></button>`}).join('')}</div>`;
+  let nsxOpen=false;try{nsxOpen=localStorage.getItem('pos_nsx')==='1'}catch(e){}
+  const sec=`<div class="nsx ${nsxOpen?'open':''}" role="group" aria-label="أقسام سريعة"><button class="nsxh" data-a="nsxT" aria-expanded="${nsxOpen}"><span>أقسام</span>${hp&&!nsxOpen?`<i class="nsxd" aria-hidden="true"></i>`:''}<span class="nsxp">${ic('plus',16)}</span></button><div class="nsxl">${sx.map(([k,i,t])=>{const on=st.view==='more'&&(st.sub===k||(k==='staff'&&st.sub==='emp'));return `<button data-a="go" data-v="more" data-s="${k}" class="${on?'son':''}" ${on?'aria-current="page"':''} ${!nsxOpen&&!on?'tabindex="-1"':''}><span class="nico">${ic(i,18)}${k==='staff'&&hp?`<span class="nb" style="background:#EF4444" aria-hidden="true">${hp}</span>`:''}</span><span>${t}</span></button>`}).join('')}</div></div>`;
   const secOn=WIDE()&&sec.includes('class="son"');const btns2=secOn?btns.map(b=>b.includes('data-v="more"')?b.replace('class="on"','class=""').replace('aria-current="page"',''):b):btns;
   const prevX=renderNav.x;$('#nav').innerHTML=btns2.join('')+sec+'<i class="nind" aria-hidden="true"></i>';
   requestAnimationFrame(()=>{const n=$('#nav'),ind=n&&n.querySelector('.nind'),on=n&&n.querySelector('button.on .nico');if(!ind)return;if(!on){ind.style.opacity='0';return}
@@ -5111,6 +5130,8 @@ Object.assign(A,{
     st.modal=null;st.cart.length=0;render();toast(`تم حذف ${done} سجل • النظام نظيف الآن`)}
 });
 
+Object.assign(A,{nsxT:()=>{const el=document.querySelector('.nsx');let o=false;try{o=localStorage.getItem('pos_nsx')!=='1';localStorage.setItem('pos_nsx',o?'1':'0')}catch(e){o=!(el&&el.classList.contains('open'))}
+  if(el){el.classList.toggle('open',o);const b=el.querySelector('.nsxh');if(b)b.setAttribute('aria-expanded',o);el.querySelectorAll('.nsxl button').forEach(x=>{if(o||x.classList.contains('son'))x.removeAttribute('tabindex');else x.setAttribute('tabindex','-1')});const d=el.querySelector('.nsxd');if(d&&o)d.remove()}}});
 init();
 }
 </script>
