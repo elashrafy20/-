@@ -1987,8 +1987,8 @@ const dayKey=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1)
 /* ---------- التخزين ---------- */
 function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LKEY)||'{}');COLS.forEach(c=>S[c]=d[c]||{})}catch(e){}}
-async function put(col,id,obj){S[col][id]=obj;if(mode==='cvx'){try{await cvx.mutation(CA.put,{code:scode,col,key:String(id),data:JSON.stringify(obj)})}catch(e){toast(cvxErr(e,'تعذّر الحفظ في قاعدة البيانات'),1)}return}if(mode==='db'){try{await db.doc(col+'/'+id).set(obj)}catch(e){toast('تعذّر الحفظ في قاعدة البيانات',1)}}else saveLocal()}
-async function del(col,id){delete S[col][id];if(mode==='cvx'){try{await cvx.mutation(CA.remove,{code:scode,col,key:String(id)})}catch(e){toast(cvxErr(e,'تعذّر الحذف'),1)}return}if(mode==='db'){try{await db.doc(col+'/'+id).delete()}catch(e){toast('تعذّر الحذف',1)}}else saveLocal()}
+async function put(col,id,obj){if(mode==='pub')return;S[col][id]=obj;if(mode==='cvx'){try{await cvx.mutation(CA.put,{code:scode,col,key:String(id),data:JSON.stringify(obj)})}catch(e){toast(cvxErr(e,'تعذّر الحفظ في قاعدة البيانات'),1)}return}if(mode==='db'){try{await db.doc(col+'/'+id).set(obj)}catch(e){toast('تعذّر الحفظ في قاعدة البيانات',1)}}else saveLocal()}
+async function del(col,id){if(mode==='pub')return;delete S[col][id];if(mode==='cvx'){try{await cvx.mutation(CA.remove,{code:scode,col,key:String(id)})}catch(e){toast(cvxErr(e,'تعذّر الحذف'),1)}return}if(mode==='db'){try{await db.doc(col+'/'+id).delete()}catch(e){toast('تعذّر الحذف',1)}}else saveLocal()}
 /* ---------- Convex: قاعدة البيانات السحابية (النسخة المنشورة) ---------- */
 let cvx=null,scode='';const SKEY='pos_store_code';
 const CA=window.convex?{status:convex.anyApi.docs.status,verify:convex.anyApi.docs.verify,claim:convex.anyApi.docs.claim,list:convex.anyApi.docs.list,put:convex.anyApi.docs.put,remove:convex.anyApi.docs.remove,importMany:convex.anyApi.docs.importMany}:{};
@@ -2001,14 +2001,14 @@ async function cvxInit(){
   let claimed=true;
   try{claimed=(await cvx.query(CA.status,{})).claimed}catch(e){return cvxGate('net')}
   if(!claimed)return cvxGate('new');
-  if(code){let ok=false;try{ok=await cvx.query(CA.verify,{code})}catch(e){return cvxGate('net')}if(ok)return cvxStart(code);return cvxGate('enter',fromUrl?'الرابط يحتوي رمزًا غير صحيح':'')}
+  if(code){let ok=false;try{ok=await cvx.query(CA.verify,{code})}catch(e){return cvxGate('net')}if(ok)return cvxStart(code);if(fromUrl){try{history.replaceState(null,'',location.pathname+location.search+'#menu')}catch(e){}return pubMenu()}return cvxGate('enter')}
   cvxGate('enter');
 }
 function cvxStart(code){
   scode=code;try{localStorage.setItem(SKEY,code)}catch(e){}const nv=document.querySelector('nav.nav');if(nv)nv.style.display='';
   mode='loading';const seen=new Set();
   ldrShow();
-  COLS.forEach(c=>cvx.onUpdate(CA.list,{code,col:c},rows=>{const o={};rows.forEach(r=>{try{o[r.k]=JSON.parse(r.d)}catch(e){}});S[c]=o;seen.add(c);if(mode==='loading')ldrProg(seen.size/COLS.length);if(mode==='loading'&&seen.size===COLS.length)mode='cvx';if(mode==='cvx')render()},e=>{if(String(e&&(e.data||e.message)).includes('BAD_CODE')){try{localStorage.removeItem(SKEY)}catch(_){}location.reload()}}));
+  COLS.forEach(c=>cvx.onUpdate(CA.list,{code,col:c},rows=>{const o={};rows.forEach(r=>{try{o[r.k]=JSON.parse(r.d)}catch(e){}});S[c]=o;seen.add(c);if(mode==='loading')ldrProg(seen.size/COLS.length);if(mode==='loading'&&seen.size===COLS.length)mode='cvx';if(mode==='cvx')render()},e=>{if(window.__rot)return;if(String(e&&(e.data||e.message)).includes('BAD_CODE')){try{localStorage.removeItem(SKEY)}catch(_){}location.reload()}}));
   cvx.onUpdate&&setInterval(()=>{try{const s=cvx.connectionState();document.body.classList.toggle('offl',!s.isWebSocketConnected)}catch(e){}},2000);
 }
 function cvxGate(kind,err){ldrHide();
@@ -2029,7 +2029,7 @@ function cvxGate(kind,err){ldrHide();
     b.disabled=true;try{if(isNew)await cvx.mutation(CA.claim,{code:c});const ok=await cvx.query(CA.verify,{code:c});if(!ok){E.textContent='رمز المتجر غير صحيح';b.disabled=false;return}cvxStart(c)}catch(e){E.textContent=cvxErr(e,'تعذّر الاتصال، حاول مرة أخرى');b.disabled=false}};
 }
 async function init(){
-  if(isCvx()){if(/^#loc=/.test(location.hash))return locPage();return cvxInit()}
+  if(isCvx()){if(/^#loc=/.test(location.hash))return locPage();if(/^#menu/.test(location.hash))return pubMenu();return cvxInit()}
   let timer;const fallback=()=>{if(mode!=='loading')return;mode='local';loadLocal();render()};
   timer=setTimeout(fallback,10000);
   try{
@@ -2906,7 +2906,7 @@ function vSettings(){
   <div class="card stack" style="margin-bottom:12px;gap:10px"><div class="row" style="gap:10px"><span class="th" style="background:#F5F3FF;color:#6D28D9">${ic('shield')}</span><span class="g1"><b>النسخ الاحتياطي ونقل البيانات</b><div class="sub">${mode==='cvx'?'بياناتك محفوظة سحابيًا وتتزامن لحظيًا بين كل الأجهزة.':'صدّر نسخة من كل بياناتك لنقلها إلى النسخة المنشورة أو للاحتفاظ بها.'}</div></span></div>
   <div class="grid2"><button class="btn" type="button" data-a="bkExport">${ic('dl',18)}تصدير نسخة</button><label class="btn" style="cursor:pointer">${ic('up',18)}استيراد نسخة<input type="file" accept=".json,application/json" id="bkFile" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
   <button class="btn wpbtn" type="button" data-a="wipeOpen">${ic('trash',18)}حذف البيانات التجريبية</button>
-  ${mode==='cvx'?`<div class="row sp" style="background:var(--bg);border-radius:12px;padding:8px 12px"><span class="sub">رابط ربط جهاز جديد</span><button class="btn" type="button" data-a="cvxLink" style="min-height:36px">${ic('copy',16)}نسخ الرابط</button></div>`:''}</div>
+  ${mode==='cvx'?`<div class="row sp" style="background:var(--bg);border-radius:12px;padding:8px 12px"><span class="sub">رابط ربط جهاز جديد</span><button class="btn" type="button" data-a="cvxLink" style="min-height:36px">${ic('copy',16)}نسخ الرابط</button></div><div class="row sp" style="background:var(--bg);border-radius:12px;padding:8px 12px"><span class="sub">رمز المتجر</span><button class="btn" type="button" data-a="rotOpen" style="min-height:36px">${ic('lock',16)}تغيير الرمز</button></div>`:''}</div>
   <form data-f="settings" class="stack"><div class="card stack"><h2>بيانات المنشأة</h2>
   <label class="fld">اسم المنشأة<input class="in" name="name" value="${esc(c.name)}"></label>
   <label class="fld">الرقم الضريبي<input class="in" name="vatNo" inputmode="numeric" value="${esc(c.vatNo)}" placeholder="15 رقمًا"></label>
@@ -2926,6 +2926,7 @@ function vSettings(){
 function render(){
   if(mode==='gate')ldrHide();
   if(mode==='loading'||mode==='gate')return;ldrHide();
+  if(mode==='pub'){pubRender();return}
   if(!authed()){renderLogin();return}
   {const _u=me(),_lv=_u&&!isAdmin()&&!st.lvSkip&&onLeave(_u.id);if(_lv){renderLeave(_u,_lv);return}else lvStop()}
   if(isStaff()){st.view='me';st.sub=null}else if(isKitchen()){if(st.view!=='me')st.view='kitchen';st.sub=null}else if(isDriver()){if(st.view!=='me')st.view='driver';st.sub=null}else if(st.view==='driver')st.view='home';
@@ -2980,7 +2981,7 @@ function renderModal(){
   const m=st.modal;const fb=document.querySelector('.nav .fab');if(fb){const o=!!(m&&m.type==='quick');fb.classList.toggle('open',o);fb.setAttribute('aria-expanded',o)}
   if(!m){$('#modal').innerHTML='';st._mt=null;if(st._stash){Object.assign(st,st._stash);st._stash=null;if(st.view==='sale')render()}return}
   const key=m.type+'|'+(m.id||'');const fresh=st._mt!==key;st._mt=key;
-  const B={wipe:mWipe,cpq:mCpq,ntf:mNtf,psrc:mPsrc,hrreq:mHrReq,hradj:mHrAdj,cmpr:mCmpReply,hrset:mHrSet,bill:mBill,cp:mCp,safe:mSafe,retd:mRetView,qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,prn:mPrn,dlv:mDlv,dlvok:mDlvOk,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
+  const B={rot:mRot,wipe:mWipe,cpq:mCpq,ntf:mNtf,psrc:mPsrc,hrreq:mHrReq,hradj:mHrAdj,cmpr:mCmpReply,hrset:mHrSet,bill:mBill,cp:mCp,safe:mSafe,retd:mRetView,qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,prn:mPrn,dlv:mDlv,dlvok:mDlvOk,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
   const LG=new Set(['dlv','product','coupon','catEdit','featPick','bulk','menuItem','order','drv','ret','quick','purchase','purView','mprod','basket']);
   $('#modal').innerHTML=`<div class="ov${fresh?' anim':''}" data-a="ovClose"><div class="md${m.type==='cart'||m.type==='basket'?' full':''}${m.type==='quick'?' qmd':''}${m.type==='pay'?' paymd':''}${LG.has(m.type)?' md-lg':''}" role="dialog" aria-modal="true">${B()}</div></div>`;
   if(fresh&&WIDE()&&['product','customer','user','coupon','catEdit','adjust'].includes(m.type)){setTimeout(()=>{const inp=document.querySelector('.md form input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio])');if(inp)inp.focus()},30)}
@@ -3271,7 +3272,7 @@ function vMenuAdmin(){
   </div>
   ${all.length?`<div class="card" style="padding:4px 14px"><h2 style="padding:10px 0 4px">المنتجات في المنيو</h2><div class="plist">${all.map(p=>{const m=p.menu||{};return `<div class="li"><label class="tup" style="border-radius:12px">${pic(p,'mt')}${m.img?'':`<span class="cam">${ic('img',14)}</span>`}<input type="file" accept="image/*" class="vfile" data-up="p" data-id="${p.id}" aria-label="${m.img?'تغيير':'إضافة'} صورة ${esc(p.name)}"></label><span class="g1"><b>${esc(p.name)}</b><div class="sub" style="font-size:12px">${p.cat?esc(p.cat)+' • ':''}${M(p.price)}${m.featured?' • مميز':''}${m.img?'':' • بدون صورة'}${hidC.has((p.cat||'').trim())?' • <span style="color:var(--red)">التصنيف مخفي</span>':''}</div></span><button class="ib" style="width:40px;height:40px;color:${m.best?'#EA580C':'#9CA3AF'};background:${m.best?'#FFF7ED':''}" data-a="mBest" data-id="${p.id}" aria-pressed="${m.best?'true':'false'}" aria-label="${m.best?'إزالة':'إضافة'} ${esc(p.name)} ${m.best?'من':'إلى'} الأكثر مبيعًا" title="الأكثر مبيعًا">${ic('flame',20)}</button><button class="ib" style="width:40px;height:40px;color:${m.featured?'#D97706':'#9CA3AF'}" data-a="mFeat" data-id="${p.id}" aria-pressed="${m.featured?'true':'false'}" aria-label="${m.featured?'إزالة':'إضافة'} ${esc(p.name)} ${m.featured?'من':'إلى'} العروض المميزة">${ic(m.featured?'starF':'star',20)}</button><button class="tg ${m.hide?'':'on'}" role="switch" aria-checked="${m.hide?'false':'true'}" aria-label="إظهار ${esc(p.name)} في المنيو" data-a="mToggle" data-id="${p.id}"><i></i></button><button class="ib" style="width:40px;height:40px" data-a="mEdit" data-id="${p.id}" aria-label="تعديل ${esc(p.name)} في المنيو">${ic('edit',18)}</button></div>`}).join('')}</div></div>`:empty('box','لا توجد منتجات بعد','أضف منتجاتك من قسم المنتجات، وستظهر هنا لتتحكم في عرضها بالمنيو.',`<button class="btn p" data-a="go" data-v="products">${ic('box',18)}قسم المنتجات</button>`)}
   <button class="btn" data-a="sub" data-s="cats">${ic('tag',18)}إدارة التصنيفات وصورها وترتيبها</button>
-  ${mode==='cvx'?`<div class="card row sp" style="gap:10px"><span class="g1"><b>رابط المنيو للعملاء</b><div class="sub">شاركه أو اطبعه QR على الطاولات. يفتح المتجر مباشرة.</div></span><button class="btn p" data-a="cvxLink">${ic('copy',16)}نسخ</button></div>`:`<div class="banner lo">${ic('alert',18)}<span>المنيو يقرأ الأسماء والأسعار والكميات مباشرة من المنتجات. رابط المنيو العام للعملاء يعمل بعد نشر النظام خارج Claude.</span></div>`}
+  ${mode==='cvx'?`<div class="card row sp" style="gap:10px"><span class="g1"><b>رابط المنيو للعملاء</b><div class="sub">شاركه أو اطبعه QR على الطاولات. يفتح المنيو والطلب فقط، بدون أي بيانات من المتجر.</div></span><button class="btn p" data-a="menuLink">${ic('copy',16)}نسخ</button></div>`:`<div class="banner lo">${ic('alert',18)}<span>المنيو يقرأ الأسماء والأسعار والكميات مباشرة من المنتجات. رابط المنيو العام للعملاء يعمل بعد نشر النظام خارج Claude.</span></div>`}
   </div>`;
 }
 function mMenuItem(){
@@ -3392,12 +3393,12 @@ function mbarHTML(){const c=mcfg(),bq=st.mb.reduce((a,l)=>a+l.qty,0);return c.or
 function mdeskNavHTML(){
   const c=mcfg(),sc=cfg(),name=c.title||sc.name||'المنيو';
   const mt=st.mpage!=null?'cats':(st.mtab||'home'),bq=st.mb.reduce((a,l)=>a+l.qty,0),act=custOrders().filter(o=>['new','prep','ready'].includes(o.status)).length;
-  const tabs=[['home','home','الرئيسية',0],['cats','grid','الأقسام',0],...(c.order?[['orders','rec','طلباتي',act]]:[]),['account','user','حسابي',0]];
+  const tabs=[['home','home','الرئيسية',0],['cats','grid','الأقسام',0],...(c.order?[['orders','rec','طلباتي',act]]:[]),...(isPub()?[]:[['account','user','حسابي',0]])];
   return `<div class="mdesknav">
     <div class="row" style="gap:10px">
-      <button class="mclose" data-a="${st.mpage!=null?'mBack':'menuClose'}" aria-label="${st.mpage!=null?'رجوع':'إغلاق المنيو'}">${ic(st.mpage!=null?'back':'x',18)}</button>
+      ${isPub()&&st.mpage==null?'':`<button class="mclose" data-a="${st.mpage!=null?'mBack':'menuClose'}" aria-label="${st.mpage!=null?'رجوع':'إغلاق المنيو'}">${ic(st.mpage!=null?'back':'x',18)}</button>`}
       <b style="color:#fff;font-size:16px">${esc(name)}</b>
-      <span class="pill" style="background:rgba(255,255,255,.15);color:#fff">${ic('eye',13)}معاينة</span>
+      ${isPub()?'':`<span class="pill" style="background:rgba(255,255,255,.15);color:#fff">${ic('eye',13)}معاينة</span>`}
     </div>
     <div class="mdn-tabs" role="navigation" aria-label="تنقل المنيو">${tabs.map(([k,i,l,n])=>`<button class="${mt===k?'on':''}" data-a="mTab" data-t="${k}" ${mt===k?'aria-current="page"':''}>${ic(i,16)}<span>${l}</span>${n?`<span class="mnb2">${n}</span>`:''}</button>`).join('')}</div>
     <div class="row" style="gap:8px">
@@ -3409,7 +3410,7 @@ function mdeskNavHTML(){
 function vMenu(){
   const c=mcfg(),sc=cfg(),{items,g,keys}=mgroups(),name=c.title||sc.name||'المنيو';
   const foot=`${c.note?`<p class="sub" style="text-align:center;margin:0">${esc(c.note)}</p>`:''}<p class="sub" style="text-align:center;font-size:12px;margin:0">${sc.incl?'الأسعار شاملة ضريبة القيمة المضافة':'الأسعار غير شاملة ضريبة القيمة المضافة'}</p>`;
-  const top=`<div class="mtop-mob"><div class="row sp"><button class="mclose" data-a="${st.mpage!=null?'mBack':'menuClose'}" aria-label="${st.mpage!=null?'رجوع':'إغلاق المنيو'}">${ic(st.mpage!=null?'back':'x')}</button><div class="row" style="gap:8px"><button class="mclose" data-a="sndMenu" aria-label="${sndCfg().menu?'كتم أصوات المنيو':'تشغيل أصوات المنيو'}">${ic(sndCfg().menu?'vol':'volx',20)}</button><span class="pill" style="background:rgba(255,255,255,.15);color:#fff">${ic('eye',14)}معاينة</span></div></div></div>${mdeskNavHTML()}`;
+  const top=`<div class="mtop-mob"><div class="row sp">${isPub()&&st.mpage==null?'<span></span>':`<button class="mclose" data-a="${st.mpage!=null?'mBack':'menuClose'}" aria-label="${st.mpage!=null?'رجوع':'إغلاق المنيو'}">${ic(st.mpage!=null?'back':'x')}</button>`}<div class="row" style="gap:8px"><button class="mclose" data-a="sndMenu" aria-label="${sndCfg().menu?'كتم أصوات المنيو':'تشغيل أصوات المنيو'}">${ic(sndCfg().menu?'vol':'volx',20)}</button>${isPub()?'':`<span class="pill" style="background:rgba(255,255,255,.15);color:#fff">${ic('eye',14)}معاينة</span>`}</div></div></div>${mdeskNavHTML()}`;
   let body;
   const mt=st.mtab||'home';
   if(st.mpage==null&&mt==='cats'){
@@ -3446,7 +3447,7 @@ function vMenu(){
   return `<div class="mnw${st.mslide?' '+st.mslide:''}" style="--ac:${esc(c.accent)}">${body}<div id="mbarW">${(mt==='orders'||mt==='account')&&st.mpage==null?'':mbarHTML()}</div>${mnavHTML()}</div>`;
 }
 function mnavHTML(){const c=mcfg(),mt=st.mpage!=null?'cats':(st.mtab||'home'),bq=st.mb.reduce((a,l)=>a+l.qty,0),act=custOrders().filter(o=>['new','prep','ready'].includes(o.status)).length;
-  const it=[['home','home','الرئيسية',''],['cats','grid','الأقسام',''],...(c.order?[['basket','cart','سلتي',bq],['orders','rec','طلباتي',act]]:[]),['account','user','حسابي','']];
+  const it=[['home','home','الرئيسية',''],['cats','grid','الأقسام',''],...(c.order?[['basket','cart','سلتي',bq],['orders','rec','طلباتي',act]]:[]),...(isPub()?[]:[['account','user','حسابي','']])];
   return `<nav class="mnav" aria-label="تنقل المنيو"><div style="grid-template-columns:repeat(${it.length},minmax(0,1fr))"><i class="mnind" aria-hidden="true"></i>${it.map(([k,i,l,n])=>`<button class="${mt===k?'on':''}" data-a="mTab" data-t="${k}" aria-label="${l}${n?' ('+n+')':''}" ${mt===k?'aria-current="page"':''}><span class="mi">${ic(i,24)}${n?`<span class="mnb" id="${k==='basket'?'mnbB':''}">${n}</span>`:''}</span></button>`).join('')}</div></nav>`
 }
 function menuRefresh(id){
@@ -3505,7 +3506,7 @@ function stackFx(f,si,reduce){
   if(!reduce&&n>1){const st0=si*1500;setTimeout(()=>{if(!f.isConnected)return;mTimers.push(setInterval(()=>{if(!f.isConnected||document.hidden||st.view!=='menu'||st.modal||Date.now()-mIdle<6000)return;go(1)},3000))},st0)}
 }
 Object.assign(A,{
-  mTab:d=>{if(d.t==='basket'){if(!st.mb.length){toast('سلتك فارغة، أضف أصنافًا من المنيو');return}A.mBasket();return}st.mtab=d.t;st.mpage=null;st.mq='';render();scrollTo(0,0)},
+  mTab:d=>{if(isPub()&&d.t==='account')return;if(d.t==='basket'){if(!st.mb.length){toast('سلتك فارغة، أضف أصنافًا من المنيو');return}A.mBasket();return}st.mtab=d.t;st.mpage=null;st.mq='';render();scrollTo(0,0)},
   mPage:d=>{st.mpage=+d.k;st.mq='';st.mslide='pin';render();scrollTo(0,0);st.mslide=''},
   mBack:()=>{st.mpage=null;st.mq='';st.mslide='back';render();scrollTo(0,0);st.mslide=''},
   mFeatStep:d=>{const f=$('#'+(d.tg||'mfeat'));if(f)f.dispatchEvent(new KeyboardEvent('keydown',{key:+d.d<0?'ArrowLeft':'ArrowRight'}))},
@@ -3743,7 +3744,7 @@ Object.assign(A,{
     if(o.loy&&+o.loy.val>0){st.disc=String(o.loy.val);st.dt='amt'}
     if(o.src==='pos'&&+o.disc>0){st.disc=String(o.disc);st.dt='amt'}
     st.modal={type:'pay',method:o.payMethod==='mada'?'mada':'cash',recv:'',split:false,parts:Object.keys(PM).map(m=>({m,a:''})),order:d.id};renderModal()},
-  mSend:async()=>{if(!st.mb.length||st._sending)return;st._sending=true;
+  mSend:async()=>{if(isPub())return pubSend();if(!st.mb.length||st._sending)return;st._sending=true;
     try{const items=[];for(const l of st.mb){const p=S.products[l.pid];if(!p)continue;if(p.track!==false&&l.qty>(+p.stock||0)){toast(`الكمية المتاحة من ${p.name} هي ${+p.stock||0}`,1);return}items.push({pid:l.pid,name:p.name,price:+p.price||0,qty:l.qty})}
     if(!items.length)return;const o=st.mo;if(o.type==='local'&&!o.extra.trim()){toast('اكتب رقم الطاولة',1);return}if(o.type==='del'&&!o.extra.trim()){toast('اكتب عنوان التوصيل',1);return}
     const net=mbNet();if(st.mcoupon&&net.err){toast('كود الخصم: '+net.err,1);return}
@@ -4089,6 +4090,7 @@ Object.assign(A,{
   cpApply:d=>{const w=d.w,inp=$('#cpIn-'+w),raw=inp?inp.value:'';st.cpDraft=st.cpDraft||{};st.cpErrs=st.cpErrs||{};st.cpDraft[w]=raw;
     const fail=msg=>{st.cpErrs[w]=msg;w==='menu'?renderModal():render();toast(msg,1);const i2=$('#cpIn-'+w);if(i2){i2.focus()}};
     if(!normCode(raw))return fail('اكتب كود الخصم');
+    if(isPub()&&w==='menu')return pubCoupon(raw,fail);
     const c=findCoupon(raw);if(!c)return fail(`الكود «${normCode(raw)}» غير موجود، تأكد من كتابته`);
     const sub=w==='menu'?mbTotal():r2(st.cart.reduce((a,l)=>a+l.price*l.qty,0));const r=couponEval({id:c.id},sub,{where:w,custId:w==='menu'?st.cme:st.cust});
     if(!r.ok)return fail(r.err);
@@ -4655,6 +4657,12 @@ Object.assign(A,{
       if(dl){await dl.save({filename:fn,data:txt});toast('تم تصدير النسخة الاحتياطية')}
       else{const bl=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('تم تصدير النسخة الاحتياطية')}}
     catch(e){toast('تعذّر التصدير',1)}},
+  menuLink:async()=>{const u=location.origin+location.pathname+'#menu';try{await navigator.clipboard.writeText(u);toast('تم نسخ رابط المنيو')}catch(e){prompt('انسخ رابط المنيو:',u)}},
+  rotOpen:()=>{if(mode!=='cvx'||!isAdmin())return;st.modal={type:'rot'};renderModal();setTimeout(()=>{const i=$('#rtN1');i&&i.focus()},60)},
+  cvxRotate:async()=>{if(mode!=='cvx'||!isAdmin()||st._rot)return;const a=(($('#rtN1')||{}).value||'').trim(),b=(($('#rtN2')||{}).value||'').trim();
+    if(a.length<6)return toast('الرمز قصير: 6 أحرف أو أرقام على الأقل',1);if(a!==b)return toast('الرمزان غير متطابقين',1);if(a===scode)return toast('اختر رمزًا مختلفًا عن الرمز الحالي',1);
+    st._rot=true;window.__rot=true;try{await cvx.mutation(convex.anyApi.admin.rotate,{code:scode,next:a})}catch(e){st._rot=false;window.__rot=false;const m=String(e&&(e.data||e.message)||'');return toast(m.includes('SAME_CODE')?'اختر رمزًا مختلفًا عن الرمز الحالي':cvxErr(e,'تعذّر تغيير الرمز، حاول مرة أخرى'),1)}
+    try{localStorage.setItem(SKEY,a)}catch(e){}toast('تم تغيير رمز المتجر');setTimeout(()=>location.reload(),900)},
   cvxLink:async()=>{const u=location.origin+location.pathname+'#k='+encodeURIComponent(scode);try{await navigator.clipboard.writeText(u);toast('تم نسخ الرابط')}catch(e){prompt('انسخ الرابط:',u)}}
 });
 document.addEventListener('change',async e=>{if(!e.target||e.target.id!=='bkFile')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
@@ -4928,6 +4936,46 @@ document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='dlvAddr'&&s
 /* تنبيه عند تحديد العميل لموقعه */
 let dlvSeen=null;function dlvWatch(){if(!['db','local','cvx'].includes(mode)||isKitchen()||(typeof isDriver==='function'&&isDriver()))return;const m={};Object.entries(S.orders||{}).forEach(([id,o])=>{if(o.loc&&o.loc.by==='customer')m[id]=o.loc.at||'1'});
   if(dlvSeen===null){dlvSeen=m;return}const fresh=Object.keys(m).filter(k=>dlvSeen[k]!==m[k]);dlvSeen=m;if(fresh.length){const o=S.orders[fresh[0]];beep('status');toast(`العميل ${o.name||''} حدّد موقعه للطلب #${o.no}`)}}
+/* ---------- المنيو العام للعملاء: بدون رمز المتجر، يقرأ المنيو فقط ويرسل الطلب للخادم ---------- */
+function isPub(){return mode==='pub'}
+let pcli=null,ptrack=null;const PKEY='pos_pub_orders';
+function pubMine(){try{return JSON.parse(localStorage.getItem(PKEY)||'[]').filter(x=>x&&typeof x.id==='string'&&/^[a-f0-9]{24}$/.test(x.tok||'')).slice(-20)}catch(e){return[]}}
+function pubTrack(){if(ptrack){try{ptrack()}catch(e){}ptrack=null}const L=pubMine();st.mySent=new Set(L.map(x=>x.id));if(!L.length)return;
+  ptrack=pcli.onUpdate(convex.anyApi.menu.track,{list:L.map(x=>({id:x.id,tok:x.tok}))},rows=>{const o={};rows.forEach(r=>{try{o[r.k]=JSON.parse(r.d)}catch(e){}});S.orders=o;if(mode==='pub')render()},()=>{})}
+function pubMsg(t,d){ldrHide();mode='gate';const nv=document.querySelector('nav.nav');if(nv)nv.style.display='none';document.getElementById('app').innerHTML=`<div class="sg"><div class="sgi">${ic('alert',30)}</div><h1>${t}</h1><p class="sub">${d}</p><button class="btn p big" onclick="location.reload()">${ic('undo',18)}إعادة المحاولة</button></div>`}
+function pubMenu(){
+  mode='loading';try{ldrShow()}catch(e){}
+  try{pcli=new convex.ConvexClient(window.__CVX__)}catch(e){return pubMsg('تعذّر الاتصال','تحقق من اتصال الإنترنت ثم أعد المحاولة.')}
+  st.view='menu';st.mtab='home';st.mpage=null;st.user=null;st.cme='';st.mloy=0;
+  pcli.onUpdate(convex.anyApi.menu.info,{},r=>{
+    if(!r)return pubMsg('المنيو غير متاح','لم يتم تفعيل المتجر بعد.');
+    const P={},C={};(r.products||[]).forEach(x=>{try{P[x.k]=JSON.parse(x.d)}catch(e){}});(r.cats||[]).forEach(x=>{try{C[x.k]=JSON.parse(x.d)}catch(e){}});
+    let se={},mn={};try{se=JSON.parse(r.settings||'{}')}catch(e){}try{mn=JSON.parse(r.menu||'{}')}catch(e){}
+    S.products=P;S.cats=C;S.meta={settings:se,menu:mn};S.customers={};S.sales={};S.users={};
+    st.mb=(st.mb||[]).filter(l=>S.products[l.pid]);
+    const first=mode!=='pub';mode='pub';if(first){ldrHide();pubTrack()}render()
+  },()=>pubMsg('تعذّر الاتصال','تحقق من اتصال الإنترنت ثم أعد المحاولة.'));
+}
+function pubRender(){st.view='menu';const app=$('#app');app.className='app menu v-menu';const nv=document.querySelector('.nav');if(nv)nv.style.display='none';
+  app.innerHTML=vMenu();renderModal();try{initMenuFx();menuMotion();custWatch()}catch(e){}}
+function pubErr(e){const m=e&&e.data!=null?String(e.data):'';return m&&/[؀-ۿ]/.test(m)?m:'تعذّر إرسال الطلب، تحقق من الاتصال وحاول مرة أخرى'}
+async function pubSend(){if(!st.mb.length||st._sending)return;st._sending=true;
+  try{const o=st.mo;if(o.type==='local'&&!o.extra.trim()){toast('اكتب رقم الطاولة',1);return}if(o.type==='del'&&!o.extra.trim()){toast('اكتب عنوان التوصيل',1);return}
+    const net=mbNet();if(st.mcoupon&&net.err){toast('كود الخصم: '+net.err,1);return}
+    let r;try{r=await pcli.mutation(convex.anyApi.menu.place,{items:st.mb.map(l=>({pid:l.pid,qty:l.qty})),type:o.type,name:o.name.trim(),extra:o.extra.trim(),note:o.note.trim(),coupon:st.mcoupon?st.mcoupon.code:''})}catch(e){toast(pubErr(e),1);return}
+    const L=pubMine();L.push({id:r.id,tok:r.tok});try{localStorage.setItem(PKEY,JSON.stringify(L.slice(-20)))}catch(e){}
+    try{S.orders={...S.orders,[r.id]:JSON.parse(r.order)}}catch(e){}pubTrack();
+    st.mcoupon=null;st.mb=[];st.mloy=0;st.mo={type:o.type,name:o.name,extra:'',note:''};st.modal={type:'sent',id:r.id};render();setTimeout(confetti,180)}finally{st._sending=false}}
+async function pubCoupon(raw,fail){let r=null;try{r=await pcli.query(convex.anyApi.menu.coupon,{code:normCode(raw)})}catch(e){return fail('تعذّر التحقق من الكود، حاول مرة أخرى')}
+  if(!r)return fail(`الكود «${normCode(raw)}» غير موجود، تأكد من كتابته`);
+  let c;try{c=JSON.parse(r.d)}catch(e){return fail('تعذّر قراءة الكود')}S.coupons={...S.coupons,[r.k]:c};
+  const q=couponEval({id:r.k},mbTotal(),{where:'menu',custId:''});if(!q.ok)return fail(q.err);
+  st.cpErrs.menu='';st.cpDraft.menu='';st.mcoupon={id:r.k,code:c.code};renderModal();toast(`تم تطبيق الكود ووفّرت ${fmt(q.disc)}`)}
+/* تغيير رمز المتجر */
+function mRot(){return `${mHd('lock','تغيير رمز المتجر')}<div class="stack"><div class="banner lo" style="padding:10px 12px;line-height:1.6">${ic('alert',18)}<span>بعد التغيير يُطلب الرمز الجديد مرة واحدة على كل جهاز آخر، وتتوقف كل الروابط القديمة التي تحمل الرمز. احفظ الرمز في مكان آمن.</span></div>
+  <label class="fld">الرمز الجديد<input class="in" id="rtN1" type="password" autocomplete="new-password" placeholder="6 أحرف أو أرقام على الأقل"></label>
+  <label class="fld">تأكيد الرمز الجديد<input class="in" id="rtN2" type="password" autocomplete="new-password"></label>
+  <button class="btn p big" type="button" data-a="cvxRotate">${ic('check',18)}حفظ الرمز الجديد</button></div>`}
 /* صفحة العميل لتحديد موقعه (تُفتح من رابط واتساب) */
 async function locPage(){ldrHide();const tok=(location.hash.match(/^#loc=([a-z0-9]+)/)||[])[1]||'';const app=document.getElementById('app');const nv=document.querySelector('nav.nav');if(nv)nv.style.display='none';mode='gate';
   const cli=new convex.ConvexClient(window.__CVX__);const A2=convex.anyApi.docs;let info=null;
