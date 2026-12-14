@@ -2400,16 +2400,17 @@ function payroll(id,mk){const u=S.users[id]||{},H=hrL().filter(x=>x.uid===id&&x.
   const base=+u.salary||0,bonus=sm('bonus'),ded=sm('ded'),adv=sm('adv'),paid=H.find(x=>x.kind==='salary');return{base,bonus,ded,adv,net:r2(base+bonus-ded-adv),paid,H}}
 const hrPending=()=>hrL().filter(x=>(x.kind==='adv'&&x.status==='pending')||(x.kind==='cmp'&&x.status==='open'));
 const CMPT=['شكوى','طلب إجازة','اقتراح','طلب آخر'];
-const PSRC={safe:['الخزينة','lock'],drawer:['الدرج (الوردية)','cash'],bank:['بنك / شبكة','bank'],none:['لا تخصم','x']};
+const PSRC={safe:['الخزينة','lock'],drawer:['الدرج (الوردية)','cash'],mada:['شبكة / مدى','card'],card:['بطاقة ائتمان','card'],stc:['STC Pay','phone'],bank:['تحويل بنكي','bank'],none:['لا تخصم','x']};
+const NONCASH=['mada','card','stc','bank'];
 Object.assign(SFS,{purchase:['مشتريات','bag'],salary:['رواتب','users'],adv:['سلفة موظف','wallet'],bill:['التزامات','rec']});
 /* صرف مبلغ من مصدر: يرجع رسالة خطأ أو null */
 function payCheck(src,a){if(!(a>0))return 'أدخل مبلغًا صحيحًا';if(src==='safe'&&a>safeBal())return `رصيد الخزينة لا يكفي (${fmt(safeBal())})`;if(src==='drawer'){const sh=openShift();if(!sh)return 'افتح وردية للصرف من الدرج';const dr=shiftCalc(sh).expected;if(a>dr)return `نقدية الدرج لا تكفي (${fmt(dr)})`}return null}
 async function payOut(src,a,o){const sh=openShift(),by=(me()||{}).name||'',at=now(),lbl=o.cat+(o.note?' • '+o.note:'');
   if(src==='safe')await put('safe',uid(),{t:'out',a,src:o.sfs||'pay',note:lbl,at,by,ref:o.ref||''});
-  if(o.exp)await put('expenses',uid(),{amount:a,cat:o.cat,method:src==='bank'?'bank':'cash',note:o.note||'',at,shift:src==='drawer'&&sh?sh.id:'',src,ref:o.ref||''});
+  if(o.exp)await put('expenses',uid(),{amount:a,cat:o.cat,method:NONCASH.includes(src)?src:'cash',note:o.note||'',at,shift:src==='drawer'&&sh?sh.id:'',src,ref:o.ref||''});
   else if(src==='drawer'&&sh)await shiftOpAdd(sh,'out',a,lbl)}
 function srcPick(def,allowNone){const sh=openShift(),dr=sh?shiftCalc(sh).expected:null,adm=isAdmin();
-  return `<div class="fld"><span>الدفع من</span><div class="psrc">${Object.entries(PSRC).filter(([k])=>(k!=='none'||allowNone)&&(k!=='safe'||adm)).map(([k,[l,i]])=>{const sub=k==='safe'?fmt(safeBal()):k==='drawer'?(dr==null?'لا توجد وردية':fmt(dr)):k==='bank'?'لا يمس النقدية':'مدفوعة من خارج النظام';const dis=k==='drawer'&&dr==null;return `<label class="psrcb ${dis?'dis':''}"><input type="radio" name="src" value="${k}" ${k===def&&!dis?'checked':''} ${dis?'disabled':''}><span>${ic(i,18)}<b>${l}</b><small>${sub}</small></span></label>`}).join('')}</div></div>`}
+  return `<div class="fld"><span>الدفع من / بواسطة</span><div class="psrc">${Object.entries(PSRC).filter(([k])=>(k!=='none'||allowNone)&&(k!=='safe'||adm)).map(([k,[l,i]])=>{const sub=k==='safe'?fmt(safeBal()):k==='drawer'?(dr==null?'لا توجد وردية':fmt(dr)):NONCASH.includes(k)?'لا يمس الكاش':'مدفوعة من خارج النظام';const dis=k==='drawer'&&dr==null;return `<label class="psrcb ${dis?'dis':''}"><input type="radio" name="src" value="${k}" ${k===def&&!dis?'checked':''} ${dis?'disabled':''}><span>${ic(i,18)}<b>${l}</b><small>${sub}</small></span></label>`}).join('')}</div></div>`}
 const srcDef=()=>isAdmin()?'safe':(openShift()?'drawer':'bank');
 /* -------- بصمة الجهاز (WebAuthn) -------- */
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -4861,7 +4862,7 @@ Object.assign(F,{
   psrcSave:async fd=>{const m=st.modal,a=r2(+String(normDig(fd.get('a')||'')).replace(/[^\d.]/g,'')||0),src=String(fd.get('src')||''),note=String(fd.get('note')||'').trim();if(!src){toast('اختر مصدر الدفع',1);return}
     if(src!=='none'){const er=payCheck(src,a);if(er){toast(er,1);return}}else if(!(a>0)){toast('أدخل مبلغًا صحيحًا',1);return}
     const by=(me()||{}).name||'';
-    if(m.kind==='pur'){const p=S.purchases[m.id];if(!p)return;if(src==='safe'||src==='drawer')await payOut(src,a,{cat:'مشتريات '+p.no,note:p.supplier||'',sfs:'purchase',ref:m.id});await put('purchases',m.id,{...p,paid:true,paidAt:now(),paidFrom:src});st.modal={type:'purView',id:m.id};render();toast('تم سداد الفاتورة');return}
+    if(m.kind==='pur'){const p=S.purchases[m.id];if(!p)return;if(src==='safe'||src==='drawer')await payOut(src,a,{cat:'مشتريات '+p.no,note:p.supplier||'',sfs:'purchase',ref:m.id});await put('purchases',m.id,{...p,paid:true,paidAt:now(),paidFrom:src,...(NONCASH.includes(src)?{method:src}:(src==='safe'||src==='drawer')?{method:'cash'}:{})});st.modal={type:'purView',id:m.id};render();toast('تم سداد الفاتورة');return}
     if(m.kind==='bill'){const b=S.bills[m.id];if(!b)return;await payOut(src,a,{cat:b.name,note:note||mkLbl(m.month),sfs:'bill',exp:true,ref:m.id});await put('bills',uid(),{kind:'pay',bill:m.id,name:b.name,month:m.month,amount:a,src,at:now(),by});st.modal=null;render();toast('تم دفع '+b.name);return}
     if(m.kind==='adv'){const u=S.users[m.uid];if(!u)return;const mk=mkNow();await payOut(src,a,{cat:'سلف موظفين',note:u.name+(note?' • '+note:''),sfs:'adv',exp:true,ref:m.uid});
       if(m.id&&S.hr[m.id])await put('hr',m.id,{...S.hr[m.id],amount:a,status:'paid',src,month:mk,doneAt:now(),by});else await put('hr',uid(),{kind:'adv',uid:m.uid,name:u.name,amount:a,text:note,status:'paid',src,month:mk,at:now(),doneAt:now(),by});
