@@ -1859,6 +1859,21 @@ textarea.in.flash{animation:aFlash .9s ease}@keyframes aFlash{0%{background:#ECF
 .melv{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;box-shadow:0 12px 26px -16px rgba(37,99,235,.8)}.melv .g1{display:flex;flex-direction:column}.melv b{font-size:15px}.melv small{font-size:12px;opacity:.85}
 .melv.up{background:#EFF6FF;color:#1D4ED8;box-shadow:none;border:1px solid #BFDBFE}
 .mest:has(>div:nth-child(4)){grid-template-columns:repeat(4,1fr)}
+
+/* ===== شاشة الإجازة ===== */
+body.lvmode{background:#fff}
+.lvs{min-height:100vh;min-height:100dvh;background:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));margin:-16px;text-align:center}
+.lvtop{width:100%;max-width:520px;display:flex;align-items:center;gap:10px}.lvtop b{margin-inline-end:auto;font-size:15px;color:var(--navy)}.lvav{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+.lvc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;max-width:520px;animation:rise .5s both}
+.lvring{width:230px;height:230px;border-radius:50%;padding:12px;background:conic-gradient(#2563EB calc(var(--p)*1%),#EFF6FF 0);box-shadow:0 24px 50px -24px rgba(37,99,235,.55)}
+.lvin{width:100%;height:100%;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.lvic{color:#2563EB;animation:atp 2.4s ease-in-out infinite}.lvin h1{font-size:46px;font-weight:800;color:var(--navy);margin:0;line-height:1.15}.lvin small{font-size:14px;color:var(--mut);font-weight:700}
+.lvcd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:360px;direction:rtl}.lvcd div{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:10px 4px;display:flex;flex-direction:column}
+.lvcd b{font-size:28px;font-weight:800;color:#1D4ED8;font-variant-numeric:tabular-nums;line-height:1.2}.lvcd span{font-size:11.5px;color:var(--mut);font-weight:700}
+.lvtx{margin:0;font-size:14px;font-weight:700;color:#475569}
+.lvdt{display:flex;align-items:center;gap:10px;background:#F8FAFC;border-radius:16px;padding:10px 16px}.lvdt div{display:flex;flex-direction:column}.lvdt span{font-size:11px;color:var(--mut)}.lvdt b{font-size:13.5px;color:var(--navy)}.lvdt i{width:28px;height:2px;background:#CBD5E1;border-radius:2px}
+.lvbk{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:13px;font-weight:800;color:#047857;background:#ECFDF5;border-radius:99px;padding:6px 14px}.lvwish{margin:0;font-size:13px;color:var(--mut)}
+.lvskip{border:0;background:none;color:#64748B;font-size:13px;font-weight:700;text-decoration:underline;padding:10px}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
 
@@ -2827,6 +2842,7 @@ function render(){
   if(mode==='gate')ldrHide();
   if(mode==='loading'||mode==='gate')return;ldrHide();
   if(!authed()){renderLogin();return}
+  {const _u=me(),_lv=_u&&!isAdmin()&&!st.lvSkip&&onLeave(_u.id);if(_lv){renderLeave(_u,_lv);return}else lvStop()}
   if(isStaff()){st.view='me';st.sub=null}else if(isKitchen()){if(st.view!=='me')st.view='kitchen';st.sub=null}else if(isDriver()){if(st.view!=='me')st.view='driver';st.sub=null}else if(st.view==='driver')st.view='home';
   if(st.view==='kitchen'&&!isKitchen()&&!kcfg().on)st.view='home';
   if(!isAdmin()&&(st.view==='reports'||['settings','cats','menu','users','coupons','staff','emp','bills','month'].includes(st.sub)&&st.view==='more')){st.view='home';st.sub=null}
@@ -2837,6 +2853,25 @@ function render(){
   if(st.bump){st.bump=false;const c=$('#cartCt');if(c)c.classList.add('bump')}
   initMenuFx();menuMotion();ordersMotion();oSwipeInit();orderWatch();driverWatch();custWatch();drvLoc();kitchenWatch();kTickStart();dlvWatch();if(st.view==='me'||st.sub==='me')atTick();try{ntfWatch()}catch(e){}
 }
+
+/* -------- شاشة الإجازة -------- */
+let lvTimer=null;
+function lvEnd(lv){const[y,m,d]=lv.to.split('-').map(Number);return new Date(y,m-1,d,23,59,59)}
+function lvLeft(lv){const ms=Math.max(0,lvEnd(lv)-Date.now());const s=Math.floor(ms/1000);return{d:Math.floor(s/86400),h:Math.floor(s%86400/3600),m:Math.floor(s%3600/60),s:s%60,ms}}
+function lvStop(){if(lvTimer){clearInterval(lvTimer);lvTimer=null}document.body.classList.remove('lvmode')}
+function renderLeave(u,lv){const app=$('#app');app.className='app v-leave';const nv=document.querySelector('.nav');if(nv)nv.style.display='none';document.body.classList.add('lvmode');
+  const L=lvLeft(lv),tot=Math.max(1,lvEnd(lv)-new Date(lv.from+'T00:00:00')),pct=Math.min(100,Math.max(0,100-L.ms/tot*100)),n=lvDays(lv.from,lv.to).length,[bg,co]=tint(u.name);
+  const back=new Date(lvEnd(lv).getTime()+1000);
+  app.innerHTML=`<div class="lvs"><div class="lvtop"><span class="lvav" style="background:${bg};color:${co}">${esc(u.name.trim().charAt(0))}</span><b>${esc(u.name)}</b><button class="ib" data-a="logout" aria-label="تسجيل الخروج">${ic('lock',18)}</button></div>
+  <div class="lvc"><div class="lvring" style="--p:${pct.toFixed(1)}"><div class="lvin"><span class="lvic">${ic('clock',30)}</span><h1>إجازة</h1><small>${n} ${n===1?'يوم':n<=10?'أيام':'يومًا'}</small></div></div>
+    <div class="lvcd" role="timer" aria-live="off">${[['d','يوم',L.d],['h','ساعة',L.h],['m','دقيقة',L.m],['s','ثانية',L.s]].map(([k,l,v])=>`<div><b id="lv_${k}">${String(v).padStart(2,'0')}</b><span>${l}</span></div>`).join('')}</div>
+    <p class="lvtx">متبقي على انتهاء إجازتك</p>
+    <div class="lvdt"><div><span>من</span><b>${lvD(lv.from)}</b></div><i></i><div><span>إلى</span><b>${lvD(lv.to)}</b></div></div>
+    <p class="lvbk">${ic('check',14)} العودة للعمل ${back.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'})}</p>
+    <p class="lvwish">نتمنى لك إجازة سعيدة 🌿</p></div>
+  <button class="lvskip" data-a="lvSkip">الدخول إلى حسابي</button></div>`;
+  renderModal();
+  if(!lvTimer)lvTimer=setInterval(()=>{const u2=me(),l2=u2&&onLeave(u2.id);if(!l2||!document.querySelector('.lvs')){lvStop();if(authed())render();return}const x=lvLeft(l2);if(x.ms<=0){lvStop();render();return}['d','h','m','s'].forEach(k=>{const e=document.getElementById('lv_'+k);if(e)e.textContent=String(x[k]).padStart(2,'0')})},1000)}
 function renderModal(){
   const m=st.modal;const fb=document.querySelector('.nav .fab');if(fb){const o=!!(m&&m.type==='quick');fb.classList.toggle('open',o);fb.setAttribute('aria-expanded',o)}
   if(!m){$('#modal').innerHTML='';st._mt=null;if(st._stash){Object.assign(st,st._stash);st._stash=null;if(st.view==='sale')render()}return}
@@ -3738,7 +3773,7 @@ Object.assign(A,{
   lgUser:d=>{st.lg.uid=d.id;st.lg.pin='';st.lg.err='';renderLogin()},
   lgRem:(d,el)=>{if(!st.lg)return;st.lg.remember=!(st.lg.remember!==false);if(el){el.classList.toggle('on',st.lg.remember);el.setAttribute('aria-checked',String(st.lg.remember))}},
   lgBack:()=>{const L=st.lg;if(L.step==='confirm'){L.step='set';L.pin='';L.p1=''}else{L.step='name';L.pin=''}L.err='';renderLogin()},
-  logout:()=>{st.user=null;sessSet('');st.cart.length?toast('تم القفل، والسلة محفوظة'):null;st.lg=null;st.modal=null;render()},
+  logout:()=>{st.user=null;st.lvSkip=0;lvStop();sessSet('');st.cart.length?toast('تم القفل، والسلة محفوظة'):null;st.lg=null;st.modal=null;render()},
   userNew:()=>{st.modal={type:'user'};renderModal()},
   userEdit:d=>{st.modal={type:'user',id:d.id};renderModal()},
   togglePin:(d,el)=>{const w=el&&el.closest('.pinw'),inp=w&&w.querySelector('input');if(!inp)return;const show=inp.type==='password';inp.type=show?'text':'password';el.classList.toggle('on',show);el.setAttribute('aria-pressed',String(show))}
@@ -5021,6 +5056,7 @@ function ldrProg(f){const l=document.getElementById('ldr');if(!l||l.dataset.h)re
 function ldrShow(){const l=document.getElementById('ldr');if(l){delete l.dataset.h;l.classList.remove('out');l.style.display=''}}
 function ldrHide(){const l=document.getElementById('ldr');if(!l||l.dataset.h)return;ldrProg(1);l.dataset.h=1;setTimeout(()=>l.classList.add('out'),180);setTimeout(()=>{l.style.display='none'},800);}
 
+Object.assign(A,{lvSkip:()=>{st.lvSkip=1;lvStop();render()}});
 init();
 }
 </script>
