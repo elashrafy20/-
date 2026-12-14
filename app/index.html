@@ -1700,6 +1700,7 @@ textarea.in.flash{animation:aFlash .9s ease}@keyframes aFlash{0%{background:#ECF
 /* ===== موقع البصمة ===== */
 .geos{border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;background:#fff}
 .geok{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#ECFDF5;color:#047857}.geok .g1{display:flex;flex-direction:column;min-width:0}.geok b{font-size:13.5px}.geok small{font-size:12px;color:#065F46}.geok.no{background:#FFFBEB;color:#B45309}.geok.no small{color:#92400E}
+.atreq{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:12px 14px;border-radius:16px;border:2px solid #F87171;background:#FEF2F2;color:#B91C1C;font:inherit;animation:atq 1.8s ease-in-out infinite}.atreq .g1{display:flex;flex-direction:column}.atreq b{font-size:14px}.atreq small{font-size:12px;color:#991B1B}.atreq.no{animation:none;border-color:#FCD34D;background:#FFFBEB;color:#B45309}.atreq.no small{color:#92400E}@keyframes atq{50%{box-shadow:0 0 0 5px rgba(248,113,113,.18)}}
 .atgeo{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#0F766E;background:#F0FDFA;border-radius:99px;padding:5px 12px}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
@@ -2263,7 +2264,10 @@ const srcDef=()=>isAdmin()?'safe':(openShift()?'drawer':'bank');
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 const bioKey=id=>'pos_bio_'+id;const bioGet=id=>{try{return localStorage.getItem(bioKey(id))||''}catch(e){return ''}};
-const bioCan=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
+const bioCan=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext)&&bioPlat!==false;
+let bioPlat=null;try{window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v=>{bioPlat=!!v;if(st.view==='me'||st.sub==='me')render()}).catch(()=>{})}catch(e){}
+const isIOSd=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const bioName=()=>isIOSd()?'بصمة الوجه (Face ID)':'البصمة أو بصمة الوجه';
 async function bioReg(u){const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'نظام الكاشير'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:u.name,displayName:u.name},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});if(!c)throw new Error('x');localStorage.setItem(bioKey(u.id),b64u(c.rawId))}
 async function bioCheck(u){const k=bioGet(u.id);if(!k)return false;const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub64(k)}],userVerification:'required',timeout:60000}});return !!r}
 
@@ -2275,10 +2279,10 @@ function vMe(){const u=me();if(!u)return '';const c=hrcfg(),op=attOpen(u.id),mk=
     <div class="mehp"><span class="mehav" style="background:${bg};color:${co}">${esc(u.name.trim().charAt(0))}</span><div><b>${esc(u.name)}</b><small>${esc(u.job||ROLE[u.role]||'')}${u.hire?' • منذ '+esc(u.hire):''}</small></div></div></div>
   <div class="mebody">
   <div class="atc ${op?'on':''}"><div class="atct"><span id="atClk">${new Date().toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'})}</span><small>${new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'})}</small></div>
-    <button class="atbtn" data-a="attTap"><span class="atfp">${ic('fp',44)}</span><b>${op?'تسجيل الانصراف':'تسجيل الحضور'}</b><small>${hasBio?'بالبصمة':c.bio?'فعّل البصمة أولًا':'اضغط للتسجيل'}</small></button>
+    <button class="atbtn" data-a="attTap"><span class="atfp">${ic('fp',44)}</span><b>${op?'تسجيل الانصراف':'تسجيل الحضور'}</b><small>${hasBio?(isIOSd()?'بصمة الوجه':'بالبصمة أو الوجه'):'سيُطلب تفعيل '+bioName()}</small></button>
     ${geoReq()?`<span class="atgeo">${ic('pin',14)}التسجيل متاح داخل المطعم فقط</span>`:''}
     <div class="atst">${op?`<span class="atlive"><i></i>حاضر منذ ${pdt(op.in,1)} • ${hmD(attMin(op))}</span>`:today.length?`<span>انصرفت ${pdt(today[0].out,1)} • عملت ${hmD(today.reduce((s,a)=>s+attMin(a),0))}</span>`:`<span>لم تسجل حضورك اليوم • الدوام ${esc(c.start)}</span>`}</div>
-    ${bioCan()?(hasBio?`<button class="atbio" data-a="bioOff">${ic('check',14)}البصمة مفعّلة على هذا الجهاز</button>`:`<button class="atbio on" data-a="bioOn">${ic('fp',14)}تفعيل البصمة على هذا الجهاز</button>`):`<span class="atbio">${ic('alert',14)}البصمة غير مدعومة في هذا المتصفح</span>`}
+    ${bioCan()?(hasBio?`<span class="atbio">${ic('check',14)}${bioName()} مفعّلة على هذا الجهاز</span>`:`<button class="atreq" data-a="bioOn">${ic('fp',22)}<span class="g1"><b>تفعيل ${bioName()} إجباري</b><small>لا يمكن تسجيل الحضور أو الانصراف بدونها • اضغط للتفعيل</small></span></button>`):`<span class="atreq no">${ic('alert',20)}<span class="g1"><b>هذا الجهاز لا يدعم البصمة أو الوجه</b><small>سجّل حضورك من جوال يدعم بصمة الإصبع أو Face ID</small></span></span>`}
   </div>
   <div class="mest">${[['أيام الحضور',A0.days],['ساعات العمل',hmD(A0.tm)],['تأخير',A0.late]].map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
   <div class="meact"><button data-a="hrReq" data-k="adv"><span style="--co:#047857;--bg:#ECFDF5">${ic('wallet',22)}</span>طلب سلفة</button><button data-a="hrReq" data-k="cmp"><span style="--co:#B91C1C;--bg:#FEF2F2">${ic('msg',22)}</span>شكوى أو طلب</button></div>
@@ -2353,7 +2357,7 @@ function mHrReq(){const k=st.modal.k;return k==='adv'?`${mHd('wallet','طلب س
 function mHrAdj(){const k=st.modal.k;return `${mHd(k==='bonus'?'plus':'minus',k==='bonus'?'إضافة مكافأة':'إضافة خصم')}<form data-f="hrAdjSave" class="stack"><label class="fld">المبلغ<input class="in sfamt" name="a" inputmode="decimal" required placeholder="0.00"></label><label class="fld">السبب<input class="in" name="text" maxlength="160" placeholder="${k==='bonus'?'مثل: حافز مبيعات':'مثل: غياب يوم'}"></label><div class="sub" style="font-size:12px">يُحسب على راتب ${mkLbl(st.emk||mkNow())}.</div><button class="btn p big" type="submit">${ic('check',18)}حفظ</button></form>`}
 function mCmpReply(){const x=S.hr[st.modal.id]||{};return `${mHd('msg','الرد على '+esc(x.name||''))}<div class="card" style="background:#F8FAFC"><b>${esc(x.t||'')}</b><div style="margin-top:4px;white-space:pre-wrap">${esc(x.text||'')}</div></div><form data-f="cmpReplySave" class="stack" style="margin-top:10px"><label class="fld">الرد<textarea class="in" name="reply" rows="3" required maxlength="400" style="height:auto;padding-top:10px;resize:none"></textarea></label><button class="btn p big" type="submit">${ic('send',18)}إرسال الرد</button></form>`}
 function mHrSet(){const c=hrcfg();return `${mHd('set','إعدادات الدوام')}<form data-f="hrSetSave" class="stack"><div class="grid2"><label class="fld">بداية الدوام<input class="in" type="time" name="start" value="${esc(c.start)}"></label><label class="fld">سماحية التأخير (دقيقة)<input class="in" name="grace" inputmode="numeric" value="${+c.grace||0}"></label></div>
-  <label class="rtsw"><span class="g1"><b>إلزام البصمة لتسجيل الحضور</b><small>يجب أن يفعّل الموظف بصمة جواله أولًا</small></span><input type="checkbox" name="bio" ${c.bio?'checked':''}><i></i></label>
+  <div class="geok">${ic('fp',18)}<span class="g1"><b>البصمة إجبارية لكل الموظفين</b><small>بصمة الإصبع، أو بصمة الوجه (Face ID) في الأجهزة التي لا تحتوي بصمة إصبع</small></span></div>
   <div class="geos"><b style="display:flex;align-items:center;gap:6px">${ic('pin',18)}موقع المطعم</b><div id="geoBox">${geoBoxHTML()}</div>
   <button type="button" class="btn" data-a="geoSet">${ic('pin',18)}${geoSite()?'إعادة تحديد الموقع (أنا داخل المطعم الآن)':'تحديد موقع المطعم (أنا داخل المطعم الآن)'}</button>
   <label class="fld">نطاق المطعم المسموح (متر)<input class="in" name="radius" inputmode="numeric" value="${geoRad()}"></label>
@@ -4663,12 +4667,13 @@ Object.assign(A,{
   billEdit:d=>{st.modal={type:'bill',id:d.id};renderModal()},
   billDel:async d=>{if(!confirm('حذف هذا الالتزام؟ مدفوعاته السابقة تبقى في المصروفات.'))return;await del('bills',d.id);st.modal=null;render();toast('تم الحذف')},
   billPay:d=>{const b=S.bills[d.id];if(!b)return;const mk=st.bmk||mkNow();st.modal={type:'psrc',kind:'bill',id:d.id,month:mk,amount:b.amount,edit:true,title:'دفع '+b.name+' • '+mkLbl(mk)};renderModal()},
-  bioOn:async()=>{const u=me();if(!u)return;try{await bioReg(u);render();toast('تم تفعيل البصمة على هذا الجهاز')}catch(e){toast('لم يتم تفعيل البصمة. تأكد أن جهازك يدعم البصمة أو الوجه',1)}},
+  bioOn:async()=>{const u=me();if(!u)return;try{await bioReg(u);render();toast('تم تفعيل '+bioName()+' على هذا الجهاز')}catch(e){toast('لم يتم التفعيل. تأكد أن البصمة أو Face ID مفعّلة في إعدادات جوالك',1)}},
   bioOff:()=>{const u=me();if(!u||!confirm('إلغاء البصمة من هذا الجهاز؟'))return;try{localStorage.removeItem(bioKey(u.id))}catch(e){}render()},
   attTap:async()=>{const u=me();if(!u||st._att)return;st._att=1;try{const c=hrcfg(),k=bioGet(u.id);let bio=false,loc=null;
-      if(!k&&c.bio){toast(bioCan()?'فعّل البصمة على جهازك أولًا':'البصمة غير مدعومة على هذا الجهاز، راجع المدير',1);return}
+      if(!bioCan()){toast('هذا الجهاز لا يدعم البصمة أو الوجه. سجّل من جوال يدعمها',1);return}
       if(geoReq()){const g=await geoCheckIn();if(g.err){toast(g.err,1);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}return}loc=g.loc}
-      if(k){try{bio=await bioCheck(u)}catch(e){bio=false}if(!bio){toast('لم يتم التحقق من البصمة',1);return}}
+      if(k){try{bio=await bioCheck(u)}catch(e){bio=false}if(!bio){toast('لم يتم التحقق من '+bioName()+'، حاول مرة أخرى',1);return}}
+      else{try{await bioReg(u);bio=true}catch(e){toast('يجب تفعيل '+bioName()+' لتسجيل الحضور',1);return}}
       const op=attOpen(u.id);
       if(op){await put('att',op.id,{...op,out:now(),bioOut:bio,...(loc?{locOut:loc}:{})});toast(`تم تسجيل الانصراف • عملت ${hmD(attMin({...op,out:now()}))}`)}
       else{const a={uid:u.id,name:u.name,in:now(),day:dayKey(new Date()),out:null,bio,...(loc?{loc}:{})};await put('att',uid(),a);const lt=lateMin(a);toast(lt?`تم تسجيل الحضور • متأخر ${lt} دقيقة`:'تم تسجيل الحضور • يومك سعيد')}
@@ -4692,7 +4697,7 @@ Object.assign(F,{
   hrAdjSave:async fd=>{const k=st.modal.k,id=st.empId,u=S.users[id];if(!u)return;const a=r2(+String(normDig(fd.get('a')||'')).replace(/[^\d.]/g,'')||0);if(!(a>0)){toast('أدخل مبلغًا صحيحًا',1);return}
     await put('hr',uid(),{kind:k,uid:id,name:u.name,amount:a,text:String(fd.get('text')||'').trim(),month:st.emk||mkNow(),at:now(),by:(me()||{}).name||''});st.modal=null;render();toast(k==='bonus'?'تمت إضافة المكافأة':'تمت إضافة الخصم')},
   cmpReplySave:async fd=>{const x=S.hr[st.modal.id];if(!x)return;const reply=String(fd.get('reply')||'').trim();if(!reply)return;await put('hr',st.modal.id,{...x,reply,status:'closed',doneAt:now(),by:(me()||{}).name||''});st.modal=null;render();toast('تم إرسال الرد')},
-  hrSetSave:async fd=>{const o0=Object.assign({},S.meta.hrcfg||{}),gOn=!!fd.get('geoOn');if(gOn&&!(o0.geo&&isFinite(+o0.geo.lat))){toast('حدد موقع المطعم أولًا',1);return}await put('meta','hrcfg',{...o0,start:String(fd.get('start')||'09:00'),grace:Math.max(0,+normDig(fd.get('grace')||'0')||0),bio:!!fd.get('bio'),geoOn:gOn,radius:Math.min(1000,Math.max(15,+normDig(fd.get('radius')||'50')||50))});st.modal=null;render();toast('تم حفظ الإعدادات')},
+  hrSetSave:async fd=>{const o0=Object.assign({},S.meta.hrcfg||{}),gOn=!!fd.get('geoOn');if(gOn&&!(o0.geo&&isFinite(+o0.geo.lat))){toast('حدد موقع المطعم أولًا',1);return}await put('meta','hrcfg',{...o0,start:String(fd.get('start')||'09:00'),grace:Math.max(0,+normDig(fd.get('grace')||'0')||0),bio:true,geoOn:gOn,radius:Math.min(1000,Math.max(15,+normDig(fd.get('radius')||'50')||50))});st.modal=null;render();toast('تم حفظ الإعدادات')},
   billSave:async fd=>{const id=st.modal.id,old=id?S.bills[id]:{};const name=String(fd.get('name')||'').trim(),amount=r2(+String(normDig(fd.get('amount')||'')).replace(/[^\d.]/g,'')||0),day=Math.min(28,Math.max(1,+normDig(fd.get('day')||'1')||1));
     if(!name||!(amount>0)){toast('اكتب الاسم والمبلغ',1);return}await put('bills',id||uid(),{...old,kind:'def',name,amount,day,active:id?!!fd.get('active'):true,at:old.at||now()});st.modal=null;render();toast('تم حفظ الالتزام')}
 });
