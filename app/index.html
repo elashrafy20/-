@@ -1404,6 +1404,53 @@ body.offl::before{content:"لا يوجد اتصال — سيتم حفظ التغ
  .kpc{text-align:center;font-size:12px;font-weight:700}.kph{text-align:center;font-size:14px;font-weight:800;margin-top:2px}.kpn{text-align:center;font-size:40px;font-weight:800;line-height:1.15}.kpt{text-align:center;font-size:16px;font-weight:800;border:2px solid #000;border-radius:6px;padding:2px;margin:4px 0}
  .kpm{display:flex;justify-content:space-between;font-size:11px}.kp hr{border:0;border-top:1.5px dashed #000;margin:6px 0}
  .kpl{display:flex;gap:8px;font-size:18px;font-weight:800;padding:3px 0}.kpl b{min-width:38px}.kpno{font-size:14px;font-weight:800}.kpf{text-align:center;font-size:11px}}
+
+/* إصلاح اهتزاز الحقول أفقيًا في نوافذ الإدخال على الجوال (iOS) */
+html,body{overflow-x:clip}
+.md{overflow-x:hidden;overscroll-behavior:contain}
+.md .fld,.md .grid2>*,.md .stack>*,.md .m2col>*{min-width:0}
+.in{min-width:0;max-width:100%}
+input[type=date].in,input[type=time].in{-webkit-appearance:none;appearance:none;display:block;min-width:0;text-align:right;line-height:44px}
+input[type=date].in::-webkit-date-and-time-value,input[type=time].in::-webkit-date-and-time-value{text-align:right;margin:0;min-width:0}
+select.in{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.md datalist{display:none}
+/* زر الوصول السريع: حركات احترافية (الجوال والتابلت) */
+@media (max-width:1023px){
+.fab .fabc{position:relative;isolation:isolate;transition:transform .5s cubic-bezier(.34,1.56,.64,1),background .3s,box-shadow .3s}
+.fab .fabc::before,.fab .fabc::after{content:"";position:absolute;inset:-4px;border-radius:50%;pointer-events:none;z-index:-1}
+.fab .fabc::before{background:conic-gradient(from 0deg,#60A5FA,#14B8A6,#818CF8,#60A5FA);opacity:.0;filter:blur(6px);transition:opacity .3s}
+.fab .fabc::after{border:2px solid rgba(37,99,235,.55);animation:fabRing 3.2s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes fabRing{0%{transform:scale(.92);opacity:.0}12%{opacity:.75}60%,100%{transform:scale(1.55);opacity:0}}
+.fab .fabc .i{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.fab:hover .fabc::before,.fab:focus-visible .fabc::before{opacity:.65;animation:fabSpin 3s linear infinite}
+@keyframes fabSpin{to{transform:rotate(360deg)}}
+.fab:active .fabc{transform:scale(.86)}
+.fab.open .fabc{transform:rotate(0) scale(1.04);background:linear-gradient(135deg,#1E3A8A,#172554);box-shadow:0 10px 26px -6px rgba(23,37,84,.6)}
+.fab.open .fabc .i{transform:rotate(225deg)}
+.fab.open .fabc::after{animation:none;opacity:0}
+.fab .fabc.burst{animation:fabPop .55s cubic-bezier(.34,1.56,.64,1)}
+@keyframes fabPop{0%{transform:scale(1)}30%{transform:scale(.82)}65%{transform:scale(1.12)}100%{transform:scale(1.04)}}
+.fab .fabc.burst::before{opacity:.9;animation:fabFlash .55s ease-out forwards}
+@keyframes fabFlash{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.fab>span:last-child{transition:color .25s,letter-spacing .25s}.fab.open>span:last-child{color:var(--navy);letter-spacing:.3px}
+}
+/* لوحة الوصول السريع: تخرج من الزر وتعود إليه */
+.ov.anim .md.qmd{animation:qSheet .5s cubic-bezier(.22,1,.36,1)}
+@keyframes qSheet{0%{transform:translateY(40%) scale(.9);opacity:0;border-radius:48px 48px 0 0}60%{opacity:1}100%{transform:none;opacity:1}}
+.md.qmd .qt{animation:qFly .55s cubic-bezier(.34,1.4,.64,1) both;animation-delay:calc(var(--d) * .9 + 60ms);transform-origin:50% 100%}
+@keyframes qFly{0%{opacity:0;transform:translateY(38px) scale(.55) rotate(-6deg);filter:blur(4px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+.md.qmd .qt .qi{animation:qIco .7s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--d) * .9 + 200ms)}
+@keyframes qIco{0%{transform:scale(.4) rotate(-25deg)}70%{transform:scale(1.12) rotate(4deg)}100%{transform:none}}
+.md.qmd .qt .qb{animation:qBadge .5s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--d) * .9 + 380ms)}
+@keyframes qBadge{0%{transform:scale(0)}100%{transform:scale(1)}}
+.md.qmd .qt{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.md.qmd .qt:active{transform:scale(.92)}.md.qmd .qt:active .qi{transform:scale(.9) rotate(-4deg)}
+.md.qmd.qout{animation:qSheetOut .26s cubic-bezier(.4,0,1,1) forwards!important}
+@keyframes qSheetOut{to{transform:translateY(30%) scale(.92);opacity:0}}
+.ov.qout{animation:qOvOut .26s ease forwards}@keyframes qOvOut{to{opacity:0}}
+.md.qmd.qout .qt{animation:qIn .22s cubic-bezier(.4,0,1,1) forwards!important}
+@keyframes qIn{to{opacity:0;transform:translateY(24px) scale(.7)}}
+@media (prefers-reduced-motion:reduce){.fab .fabc,.fab .fabc::after,.fab .fabc::before,.fab .fabc .i,.md.qmd,.md.qmd .qt,.md.qmd .qt .qi,.md.qmd .qt .qb{animation:none!important;transition:none!important}}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
 
@@ -2134,8 +2181,8 @@ const A={
   go:d=>{st.view=d.v;st.sub=d.s||null;st.modal=null;render();scrollTo(0,0)},
   sub:d=>{st.sub=d.s;render();scrollTo(0,0)},
   back:()=>{st.sub=null;render()},
-  close:()=>{st.modal=null;renderModal()},
-  ovClose:(d,el,e)=>{if(e.target===el){st.modal=null;renderModal()}},
+  close:()=>{if(qClose())return;st.modal=null;renderModal()},
+  ovClose:(d,el,e)=>{if(e.target===el){if(qClose())return;st.modal=null;renderModal()}},
   cat:d=>{st.cat=d.c;render()},
   add:d=>addToCart(d.id),
   qty:d=>{const l=st.cart[+d.i];if(!l)return;const p=S.products[l.pid];const nq=l.qty+(+d.d);if(nq<=0){st.cart.splice(+d.i,1)}else{if(p&&p.track!==false&&nq>(+p.stock||0)){toast(`الكمية المتاحة ${+p.stock||0} فقط`,1);return}l.qty=nq}render()},
@@ -3013,7 +3060,7 @@ function mQuick(){
   <div class="qgrid">${Q.map(([k,i,l,co,bg,n],x)=>`<button class="qt" style="--d:${x*28}ms" data-a="qa" data-q="${k}"><span class="qi" style="background:${bg};color:${co}">${ic(i,24)}</span>${l}${n?`<span class="qb">${n}</span>`:''}</button>`).join('')}</div>`;
 }
 Object.assign(A,{
-  quick:()=>{if(st.modal&&st.modal.type==='quick'){st.modal=null}else st.modal={type:'quick'};renderModal()},
+  quick:()=>{if(st.modal&&st.modal.type==='quick'){if(qClose())return;st.modal=null}else{st.modal={type:'quick'};fabBurst()}renderModal()},
   qa:d=>{const q=d.q;
     if(q==='scan'){A.go({v:'sale'});setTimeout(()=>A.camScan(),80);return}
     if(q==='sale'){A.go({v:'sale'});setTimeout(()=>{const i=$('#sq');if(i){i.value='';st.q='';i.focus()}},60);return}
@@ -3860,6 +3907,13 @@ Object.assign(A,{
     try{await cvFonts();const D=cvDoc(W);D.text(cfg().name||'نظام الكاشير',28,800,'center');D.box(d.k==='rc'?'تجربة طابعة الفواتير':'تجربة طابعة المطبخ',22);D.text('الطباعة المباشرة تعمل بنجاح ✓',20,700,'center');D.row('الطابعة',name,16,600);D.row('الوقت',pdt(now()),16,500);D.hr();D.text('١٢٣٤٥٦٧٨٩٠ • 1234567890',18,600,'center');
       await qzSend(name,D.done(),W,v.w==58?58:80,'تجربة');toast('أُرسلت صفحة التجربة')}catch(e){toast(qzErr(e),1)}}
 });
+
+/* ---------- حركات زر الوصول السريع ---------- */
+const rmo=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function fabBurst(){const f=document.querySelector('.nav .fab .fabc');if(!f||rmo())return;f.classList.remove('burst');void f.offsetWidth;f.classList.add('burst');try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}setTimeout(()=>f.classList.remove('burst'),700)}
+function qClose(){if(!(st.modal&&st.modal.type==='quick'))return false;const md=document.querySelector('.md.qmd'),ov=md&&md.closest('.ov');if(!md||rmo()||qClose.busy)return false;
+  qClose.busy=1;md.classList.add('qout');ov&&ov.classList.add('qout');const fb=document.querySelector('.nav .fab');if(fb){fb.classList.remove('open');fb.setAttribute('aria-expanded','false')}
+  setTimeout(()=>{qClose.busy=0;if(st.modal&&st.modal.type==='quick'){st.modal=null;renderModal()}},260);return true}
 
 init();
 }
