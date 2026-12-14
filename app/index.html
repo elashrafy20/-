@@ -61,7 +61,25 @@ textarea.in{height:auto;min-height:70px;padding:10px 12px}
 .kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0}
 .banner{border-radius:14px;padding:10px 14px;font-size:13px;display:flex;align-items:center;gap:8px}
 </style>
-<div class="app" id="app"><div class="empty" style="min-height:70vh;justify-content:center"><h1>نظام الكاشير</h1><span class="sub">جاري تحميل البيانات…</span></div></div>
+<style>
+.ldr{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(120% 70% at 0% 0%,#E8EFFE 0%,rgba(232,239,254,0) 55%),radial-gradient(90% 60% at 100% 100%,#E6FAF6 0%,rgba(230,250,246,0) 55%),#fff;font-family:Cairo,system-ui,sans-serif;text-align:center;padding:24px;transition:opacity .35s ease}
+.ldr.out{opacity:0;pointer-events:none}
+.ldr .ldl{position:relative;width:118px;height:118px;border-radius:30px;animation:ldIn .7s cubic-bezier(.2,1.2,.3,1) both}
+.ldr .ldl::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.22),rgba(59,130,246,0) 70%);animation:ldGlow 2.4s ease-in-out infinite}
+.ldr .ldl img{position:relative;width:100%;height:100%;border-radius:30px;object-fit:cover;box-shadow:0 22px 44px -16px rgba(23,37,84,.55),0 0 0 1px rgba(15,23,42,.06);animation:ldFloat 3s ease-in-out .7s infinite;background:#fff}
+.ldr h1{margin:10px 0 0;font-size:28px;font-weight:800;color:#172554;animation:ldUp .6s .15s cubic-bezier(.2,.8,.2,1) both}
+.ldr .ldt{font-size:15px;font-weight:600;color:#2563EB;animation:ldUp .6s .25s cubic-bezier(.2,.8,.2,1) both}
+.ldr .ldb{width:150px;height:6px;border-radius:6px;background:#E2E8F0;overflow:hidden;margin-top:18px;animation:ldUp .6s .35s both}
+.ldr .ldb i{display:block;width:45%;height:100%;border-radius:6px;background:linear-gradient(90deg,#2563EB,#14B8A6);animation:ldBar 1.3s cubic-bezier(.4,0,.2,1) infinite}
+.ldr .ldf{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));font-size:13px;color:#94A3B8;font-weight:600}
+@keyframes ldIn{from{opacity:0;transform:scale(.7)}}@keyframes ldUp{from{opacity:0;transform:translateY(10px)}}
+@keyframes ldFloat{50%{transform:translateY(-6px)}}@keyframes ldGlow{50%{transform:scale(1.12);opacity:.65}}
+@keyframes ldBar{0%{transform:translateX(130%)}100%{transform:translateX(-230%)}}
+@media (prefers-reduced-motion:reduce){.ldr *,.ldr *::before{animation:none!important}}
+</style>
+<div class="ldr" id="ldr" role="status" aria-label="جاري التحميل"><div class="ldl"><img id="ldrImg" src="/pwa/icon.svg" alt=""></div><h1 id="ldrName">نظام الكاشير</h1><div class="ldt">نقاط بيع • منيو • طلبات</div><div class="ldb"><i></i></div><div class="ldf">مبيعاتك بين يديك</div></div>
+<script>try{var b=JSON.parse(localStorage.getItem("pos_brand")||"null");if(b){if(b.l)document.getElementById("ldrImg").src=b.l;if(b.n)document.getElementById("ldrName").textContent=b.n}}catch(e){}</script>
+<div class="app" id="app"></div>
 
 <style>
 .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -4px 20px rgba(23,37,84,.06);z-index:20}
@@ -1835,11 +1853,11 @@ async function cvxInit(){
 function cvxStart(code){
   scode=code;try{localStorage.setItem(SKEY,code)}catch(e){}const nv=document.querySelector('nav.nav');if(nv)nv.style.display='';
   mode='loading';const seen=new Set();
-  document.getElementById('app').innerHTML='<div class="empty" style="min-height:70vh;justify-content:center"><h1>نظام الكاشير</h1><span class="sub">جاري تحميل البيانات…</span></div>';
+  ldrShow();
   COLS.forEach(c=>cvx.onUpdate(CA.list,{code,col:c},rows=>{const o={};rows.forEach(r=>{try{o[r.k]=JSON.parse(r.d)}catch(e){}});S[c]=o;seen.add(c);if(mode==='loading'&&seen.size===COLS.length)mode='cvx';if(mode==='cvx')render()},e=>{if(String(e&&(e.data||e.message)).includes('BAD_CODE')){try{localStorage.removeItem(SKEY)}catch(_){}location.reload()}}));
   cvx.onUpdate&&setInterval(()=>{try{const s=cvx.connectionState();document.body.classList.toggle('offl',!s.isWebSocketConnected)}catch(e){}},2000);
 }
-function cvxGate(kind,err){
+function cvxGate(kind,err){ldrHide();
   mode='gate';const nw=document.getElementById('nav');if(nw)nw.innerHTML='';const nv=document.querySelector('nav.nav');if(nv)nv.style.display='none';
   const isNew=kind==='new';
   document.getElementById('app').innerHTML=kind==='net'?`<div class="sg"><div class="sgi">${ic('alert',30)}</div><h1>تعذّر الاتصال</h1><p class="sub">تحقق من اتصال الإنترنت ثم أعد المحاولة.</p><button class="btn p big" onclick="location.reload()">${ic('undo',18)}إعادة المحاولة</button></div>`:
@@ -2738,7 +2756,8 @@ function vSettings(){
 
 /* ---------- العرض ---------- */
 function render(){
-  if(mode==='loading'||mode==='gate')return;
+  if(mode==='gate')ldrHide();
+  if(mode==='loading'||mode==='gate')return;ldrHide();
   if(!authed()){renderLogin();return}
   if(isStaff()){st.view='me';st.sub=null}else if(isKitchen()){if(st.view!=='me')st.view='kitchen';st.sub=null}else if(isDriver()){if(st.view!=='me')st.view='driver';st.sub=null}else if(st.view==='driver')st.view='home';
   if(st.view==='kitchen'&&!isKitchen()&&!kcfg().on)st.view='home';
@@ -3805,8 +3824,8 @@ function couponEval(cp,sub,ctx){
     if(c.limit&&(c.used||0)>=c.limit)return{ok:false,err:'انتهى عدد مرات استخدام الكود'};
     if(c.perCust){if(!ctx.custId)return{ok:false,err:ctx.where==='menu'?'سجّل الدخول لاستخدام هذا الكود':'اختر العميل لاستخدام هذا الكود'};if(((c.byCust||{})[ctx.custId]||0)>=c.perCust)return{ok:false,err:'استخدم هذا العميل الكود من قبل'}}
   }
-  if(c.where&&c.where!=='all'&&c.where!==ctx.where)return{ok:false,err:c.where==='menu'?'الكود خاص بطلبات المنيو':'الكود خاص بالشراء من المحل'};
-  if(c.min&&sub<c.min)return{ok:false,err:`الحد الأدنى للطلب ${fmt(c.min)}`};
+  if(!cp.force&&c.where&&c.where!=='all'&&c.where!==ctx.where)return{ok:false,err:c.where==='menu'?'الكود خاص بطلبات المنيو':'الكود خاص بالشراء من المحل'};
+  if(!cp.force&&c.min&&sub<c.min)return{ok:false,err:`الحد الأدنى للطلب ${fmt(c.min)}`};
   let d=c.type==='pct'?sub*(+c.value||0)/100:(+c.value||0);if(c.type==='pct'&&c.maxDisc)d=Math.min(d,+c.maxDisc);d=r2(Math.min(d,sub));
   return{ok:true,disc:d,c};
 }
@@ -4590,11 +4609,11 @@ function dlvBox(){const d=st.dlv;
   <span class="dlvtags">${d.loc?`<i class="ok">${ic('check',12)}الموقع محدد</i>`:`<i class="wr">${ic('pin',12)}بدون موقع دقيق</i>`}<i>${fee?'توصيل '+fmt(fee):'توصيل مجاني'}</i><i class="${d.cod?'cod':'pd'}">${d.cod?'الدفع عند الاستلام':'مدفوع الآن'}</i></span></span><span class="dlved">${ic('edit',16)}</span></button></div>`}
 function dlvMakeOrder(oid,x){const d=st.dlv,cnt=S.meta.ocounter||{n:0},n=(+cnt.n||0)+1;const items=st.cart.filter(l=>l.pid!=='__del').map(l=>({pid:l.pid,name:l.name,price:+l.price||0,qty:l.qty}));
   const sub=r2(items.reduce((a,l)=>a+l.price*l.qty,0)),fee=r2(+normDig(d.fee)||0),tc=calc(st.cart,st.disc,st.dt);
-  const o={no:String(n),at:now(),status:'prep',prepAt:now(),type:'del',src:'pos',name:(d.name||'').trim(),phone:(d.phone||'').trim(),extra:(d.addr||'').trim(),note:(d.note||'').trim(),items,sub,fee,disc:r2(tc.disc||0),total:x.total!=null?x.total:tc.total,custId:d.custId||st.cust||'',loc:d.loc||null,locTok:locTok(),paid:!!x.paid,saleId:x.saleId||'',saleNo:x.saleNo||'',payMethod:x.payMethod||'cash',by:(me()||{}).name||''};
+  const o={no:String(n),at:now(),status:'prep',prepAt:now(),type:'del',src:'pos',name:(d.name||'').trim(),phone:(d.phone||'').trim(),extra:(d.addr||'').trim(),note:(d.note||'').trim(),items,sub,fee,disc:r2(tc.disc||0),total:x.total!=null?x.total:tc.total,cpUsed:st.coupon&&tc.cdisc?{id:st.coupon.id,code:st.coupon.code,amount:tc.cdisc}:null,custId:d.custId||st.cust||'',loc:d.loc||null,locTok:locTok(),paid:!!x.paid,saleId:x.saleId||'',saleNo:x.saleNo||'',payMethod:x.payMethod||'cash',by:(me()||{}).name||''};
   const W=[put('meta','ocounter',{n}),put('orders',oid,o)];
   const cid=o.custId;if(cid&&S.customers[cid]){const c=S.customers[cid];W.push(put('customers',cid,{...c,lastAddr:o.extra||c.lastAddr||'',lastLoc:o.loc||c.lastLoc||null,phone:c.phone||o.phone}))}
   st.dlvLast=oid;return W}
-async function dlvCreateCOD(){if(st._dlvBusy)return;st._dlvBusy=1;try{const oid=uid();const W=dlvMakeOrder(oid,{paid:false});const o=S.orders[oid];
+async function dlvCreateCOD(){if(st._dlvBusy)return;st._dlvBusy=1;try{const t0=calc(st.cart,st.disc,st.dt);if(st.coupon&&t0.cpErr){toast('كود الخصم: '+t0.cpErr,1);return}const oid=uid();const W=dlvMakeOrder(oid,{paid:false});const o=S.orders[oid];if(o.cpUsed&&st.coupon&&!st.coupon.force)W.push(cpUse(st.coupon,o.custId,o.cpUsed.amount));
   if(st.heldId){W.push(del('held',st.heldId));st.heldId=null}
   let kid=null;const k=kSendOrder(oid,o);if(k){W.push(k);kid=k.kid}
   Promise.all(W).catch(()=>toast('تحقق من الاتصال: قد لا يكون الطلب حُفظ',1));
@@ -4678,7 +4697,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='dlvAddr'&&s
 let dlvSeen=null;function dlvWatch(){if(!['db','local','cvx'].includes(mode)||isKitchen()||(typeof isDriver==='function'&&isDriver()))return;const m={};Object.entries(S.orders||{}).forEach(([id,o])=>{if(o.loc&&o.loc.by==='customer')m[id]=o.loc.at||'1'});
   if(dlvSeen===null){dlvSeen=m;return}const fresh=Object.keys(m).filter(k=>dlvSeen[k]!==m[k]);dlvSeen=m;if(fresh.length){const o=S.orders[fresh[0]];beep('status');toast(`العميل ${o.name||''} حدّد موقعه للطلب #${o.no}`)}}
 /* صفحة العميل لتحديد موقعه (تُفتح من رابط واتساب) */
-async function locPage(){const tok=(location.hash.match(/^#loc=([a-z0-9]+)/)||[])[1]||'';const app=document.getElementById('app');const nv=document.querySelector('nav.nav');if(nv)nv.style.display='none';mode='gate';
+async function locPage(){ldrHide();const tok=(location.hash.match(/^#loc=([a-z0-9]+)/)||[])[1]||'';const app=document.getElementById('app');const nv=document.querySelector('nav.nav');if(nv)nv.style.display='none';mode='gate';
   const cli=new convex.ConvexClient(window.__CVX__);const A2=convex.anyApi.docs;let info=null;
   const shell=(inner)=>{app.innerHTML=`<div class="lp">${inner}</div>`};
   shell(`<div class="lpc"><div class="lpi">${ic('pin',30)}</div><h1>جاري التحميل…</h1></div>`);
@@ -4894,6 +4913,10 @@ function mCpq(){const r=st.coupon?couponEval(st.coupon,cartSub(),{where:'pos',cu
   <div class="card kvs" style="padding:4px 14px"><div class="kv"><span>المجموع قبل الكود</span><b>${M(cartSub())}</b></div>${r&&r.ok?`<div class="kv" style="color:#0F766E"><span>خصم الكود</span><b>− ${M(r.disc)}</b></div>`:''}<div class="kv" style="border-top:1px dashed var(--line)"><b>الإجمالي</b><b style="font-size:20px;color:var(--navy)">${M(t.total)}</b></div></div>
   <button type="button" class="btn ${r&&r.ok?'p':''} big" data-a="close">${r&&r.ok?ic('check',18)+'تم':'إغلاق'}</button></div>`}
 Object.assign(A,{cpQuick:()=>{if(!st.cart.filter(l=>l.pid!=='__del').length){toast('أضف أصنافًا للفاتورة أولًا ثم أدخل الكود',1);return}st.modal={type:'cpq'};renderModal();if(!st.coupon)setTimeout(()=>{const i=$('#cpIn-pos');if(i)i.focus()},120)}});
+
+function ldrShow(){const l=document.getElementById('ldr');if(l){l.classList.remove('out');l.style.display=''}}
+function ldrHide(){const l=document.getElementById('ldr');if(!l||l.dataset.h)return;l.dataset.h=1;l.classList.add('out');setTimeout(()=>{l.style.display='none'},380);
+  try{const c=cfg(),b=JSON.stringify({n:c.name||'',l:c.logo||''});if((c.name||c.logo)&&mode!=='gate'&&localStorage.getItem('pos_brand')!==b)localStorage.setItem('pos_brand',b)}catch(e){}}
 
 init();
 }
