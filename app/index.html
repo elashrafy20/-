@@ -1612,6 +1612,25 @@ textarea.in.flash{animation:aFlash .9s ease}@keyframes aFlash{0%{background:#ECF
 .sfinfo{display:flex;gap:8px}.sfinfo div{flex:1;background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column}.sfinfo span{font-size:11.5px;color:var(--mut);font-weight:700}.sfinfo b{font-size:15px}
 .sfamt{height:56px!important;font-size:24px!important;font-weight:800;text-align:center}
 @media(min-width:1024px){.mnyg{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.mnyb{grid-template-columns:repeat(2,minmax(0,320px))}}
+
+/* ===== ملف العميل ===== */
+.cph{position:relative;border-radius:24px;padding:22px 16px 14px;text-align:center;background:linear-gradient(160deg,var(--ac),color-mix(in srgb,var(--ac) 70%,#000));color:#fff;overflow:hidden;box-shadow:0 16px 32px -18px color-mix(in srgb,var(--ac) 80%,transparent);display:flex;flex-direction:column;align-items:center}
+.cph:before{content:"";position:absolute;inset:-40% -30% auto auto;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+.cpav{width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.5);display:grid;place-items:center;font-size:32px;font-weight:800;position:relative}
+.cpn{font-size:20px;margin-top:8px;position:relative}.cpp{font-size:14px;opacity:.9;position:relative}.cpm{font-size:12px;opacity:.75;margin-top:2px;position:relative}
+.cped{position:absolute;top:12px;left:12px;width:38px;height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;z-index:1}
+.cpst{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin-top:14px;background:rgba(255,255,255,.12);border-radius:16px;padding:10px 4px;position:relative}
+.cpst div{display:flex;flex-direction:column;gap:1px}.cpst div+div{border-inline-start:1px solid rgba(255,255,255,.2)}.cpst b{font-size:18px}.cpst span{font-size:11.5px;opacity:.85}
+.cpact{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:14px;border-radius:18px;border:2px solid var(--ac);background:#fff}.cpact .g1{display:flex;flex-direction:column}.cpact small{font-size:12px;color:var(--mut)}.cpact>svg{transform:scaleX(-1);color:var(--ac)}
+.cpdot{width:12px;height:12px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:cppulse 1.6s infinite;flex:none;margin:0 4px}@keyframes cppulse{70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.cplast{display:flex;flex-direction:column;gap:10px}.cpli{display:flex;flex-wrap:wrap;gap:6px}.cpli span{font-size:12.5px;font-weight:600;background:#F1F5F9;border-radius:9px;padding:4px 9px}
+.cpre,.cpbtn{background:var(--ac)!important;border-color:var(--ac)!important;color:#fff!important}
+.cpg{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}.cpgh{font-size:12px;font-weight:800;color:var(--mut);padding:12px 16px 4px}
+.cpr{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;background:none;border:0;border-top:1px solid #F1F3F6;text-align:right;color:inherit;text-decoration:none;transition:background .15s}.cpgh+.cpr{border-top:0}.cpr:active{background:#F8FAFC}
+.cpr .g1{display:flex;flex-direction:column;min-width:0}.cpr b{font-size:14.5px}.cpr small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpr>svg:last-child{transform:scaleX(-1);color:#CBD5E1;flex:none}
+.cpri{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c,var(--ac)) 12%,#fff);color:var(--c,var(--ac))}
+.cpbd{min-width:24px;height:24px;border-radius:12px;background:var(--ac);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 6px;flex:none}
+.cpout{width:100%;height:50px;border-radius:16px;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
 
@@ -2440,7 +2459,7 @@ function renderModal(){
   const m=st.modal;const fb=document.querySelector('.nav .fab');if(fb){const o=!!(m&&m.type==='quick');fb.classList.toggle('open',o);fb.setAttribute('aria-expanded',o)}
   if(!m){$('#modal').innerHTML='';st._mt=null;if(st._stash){Object.assign(st,st._stash);st._stash=null;if(st.view==='sale')render()}return}
   const key=m.type+'|'+(m.id||'');const fresh=st._mt!==key;st._mt=key;
-  const B={safe:mSafe,retd:mRetView,qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,prn:mPrn,dlv:mDlv,dlvok:mDlvOk,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
+  const B={cp:mCp,safe:mSafe,retd:mRetView,qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,prn:mPrn,dlv:mDlv,dlvok:mDlvOk,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
   const LG=new Set(['dlv','product','coupon','catEdit','featPick','bulk','menuItem','order','drv','ret','quick','purchase','purView','mprod','basket']);
   $('#modal').innerHTML=`<div class="ov${fresh?' anim':''}" data-a="ovClose"><div class="md${m.type==='cart'||m.type==='basket'?' full':''}${m.type==='quick'?' qmd':''}${m.type==='pay'?' paymd':''}${LG.has(m.type)?' md-lg':''}" role="dialog" aria-modal="true">${B()}</div></div>`;
   if(fresh&&WIDE()&&['product','customer','user','coupon','catEdit','adjust'].includes(m.type)){setTimeout(()=>{const inp=document.querySelector('.md form input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio])');if(inp)inp.focus()},30)}
@@ -3401,25 +3420,54 @@ function vAccount(top){
     </div>
     <div class="macc-side rv" style="--d:80ms"><h2>مزايا حسابك</h2><div class="stack" style="gap:10px">${[['rec','تابع حالة طلباتك خطوة بخطوة من أي جهاز'],['check','طلب أسرع باسمك وعنوانك المحفوظ تلقائيًا'],['star','سجل كامل لمشترياتك وطلباتك السابقة'],['pin','توصيل أدق باستخدام عنوانك المحفوظ']].map(([i,l])=>`<div class="row" style="gap:10px;color:#374151;font-weight:600;font-size:14px"><span class="qi" style="width:38px;height:38px;border-radius:12px;background:#F1F5F9;color:var(--ac);flex:none">${ic(i,18)}</span><span>${l}</span></div>`).join('')}</div></div>
     </div></div>`}
-  const mine=custOrders(),done=mine.filter(o=>o.status==='done'),spent=r2(done.reduce((a,o)=>a+(+o.total||0),0)),active=mine.filter(o=>['new','prep','ready'].includes(o.status)).length;
-  const [bg,co]=tint(cm.name);
-  return `${hdr}<div class="mbody" style="padding-top:18px"><div class="mprof">
-  <div class="stack">
-    <div class="card rv row" style="gap:14px"><span style="width:62px;height:62px;border-radius:50%;background:${bg};color:${co};display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;flex:none">${esc(cm.name.trim().charAt(0))}</span><div class="g1"><b style="font-size:18px">${esc(cm.name)}</b><div class="sub" dir="ltr" style="text-align:right">${esc(cm.phone)}</div><div class="sub" style="font-size:12px">عضو منذ ${new Date(cm.acctAt||cm.at||Date.now()).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'long'})}</div></div></div>
-    <div class="grid3 rv" style="--d:60ms">${[['الطلبات',mine.length],['جارية',active],['المشتريات',`<span style="font-size:14px">${M(spent)}</span>`]].map(([l,v])=>`<div class="card" style="text-align:center;padding:12px 6px"><b style="font-size:20px;color:var(--ac);display:block">${v}</b><span class="sub" style="font-size:12px">${l}</span></div>`).join('')}</div>
+  const mine=custOrders(),done=mine.filter(o=>o.status==='done'),spent=r2(done.reduce((a,o)=>a+(+o.total||0),0)),active=mine.filter(o=>['new','prep','ready','out'].includes(o.status)).length;
+  const g=cfg(),wa=waNum(c.wa||g.phone||''),tel=String(g.phone||'').replace(/[^\d+]/g,'');const last=mine.find(o=>(o.items||[]).length&&o.status!=='cancel');
+  const since=new Date(cm.acctAt||cm.at||Date.now()).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{year:'numeric',month:'long'});
+  const R=(a,i,l,sub,x)=>`<button class="cpr" ${a}><span class="cpri">${ic(i,19)}</span><span class="g1"><b>${l}</b>${sub?`<small>${sub}</small>`:''}</span>${x||ic('back',16)}</button>`;
+  return `${hdr}<div class="mbody" style="padding-top:18px"><div class="mprof cpw">
+  <div class="stack" style="gap:12px">
+    <div class="cph rv"><button class="cped" data-a="cpOpen" data-k="info" aria-label="تعديل بياناتي">${ic('edit',16)}</button>
+      <span class="cpav">${esc(cm.name.trim().charAt(0))}</span><b class="cpn">${esc(cm.name)}</b><span class="cpp" dir="ltr">${esc(cm.phone)}</span><span class="cpm">عضو منذ ${since}</span>
+      <div class="cpst">${[['الطلبات',mine.length],['جارية',active],['المشتريات',fmt(spent)]].map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></div>
+    ${active?`<button class="cpact rv" style="--d:60ms" data-a="mTab" data-t="orders"><span class="cpdot"></span><span class="g1"><b>لديك ${active} طلب جارٍ</b><small>اضغط لمتابعة الحالة لحظة بلحظة</small></span>${ic('back',18)}</button>`:''}
     ${loyCardHTML()}
-    ${active?`<button class="card row sp rv" style="--d:90ms;width:100%;text-align:right;border:2px solid var(--ac)" data-a="mTab" data-t="orders"><span class="row"><span class="qi" style="width:40px;height:40px;border-radius:12px;background:var(--bg);color:var(--ac)">${ic('rec',20)}</span><b>لديك ${active} طلب جارٍ</b></span>${ic('back',18)}</button>`:''}
-    <button class="btn d rv" style="--d:180ms" data-a="cLogout">${ic('lock',18)}تسجيل الخروج</button>
+    ${last&&c.order?`<div class="card cplast rv" style="--d:90ms"><div class="row sp"><b>آخر طلب</b><span class="sub" style="font-size:12px">#${esc(last.no)} • ${new Date(last.at).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'short'})}</span></div>
+      <div class="cpli">${(last.items||[]).slice(0,4).map(l=>`<span>${esc(l.name)} ×${l.qty}</span>`).join('')}${(last.items||[]).length>4?`<span>+${last.items.length-4}</span>`:''}</div>
+      <button class="btn big cpre" data-a="cpReorder" data-id="${last.id}">${ic('undo',18)}اطلبه مرة أخرى</button></div>`:''}
   </div>
-  <div class="stack">
-    <form data-f="cProfile" class="card stack rv" style="--d:120ms"><h2>بياناتي</h2><label class="fld">الاسم<input class="in" name="name" required maxlength="40" value="${esc(cm.name)}"></label><label class="fld">عنوان التوصيل<input class="in" name="addr" maxlength="120" value="${esc(cm.addr||'')}" placeholder="الحي، الشارع، رقم المنزل"></label><button class="btn" type="submit">${ic('check',18)}حفظ</button></form>
-    <form data-f="cPin" class="card stack rv" style="--d:150ms"><h2>تغيير الرمز السري</h2><div class="grid2">${pinI('old','current-password',true,'الحالي','الرمز الحالي')}${pinI('pin','new-password',true,'الجديد','الرمز الجديد')}</div><button class="btn" type="submit">تغيير</button></form>
+  <div class="stack" style="gap:12px">
+    <div class="cpg rv" style="--d:120ms"><div class="cpgh">حسابي</div>
+      ${R('data-a="cpOpen" data-k="info"','user','بياناتي',esc(cm.name))}
+      ${R('data-a="cpOpen" data-k="addr"','pin','عنوان التوصيل',cm.addr?esc(cm.addr):'<span style="color:var(--ac)">أضف عنوانك لطلب أسرع</span>')}
+      ${R('data-a="cpOpen" data-k="pin"','lock','الرمز السري','تغيير رمز الدخول')}
+    </div>
+    <div class="cpg rv" style="--d:150ms"><div class="cpgh">طلباتي</div>
+      ${R('data-a="mTab" data-t="orders"','rec','سجل الطلبات',mine.length?`${mine.length} طلب • ${fmt(spent)} ${sym()}`:'لا توجد طلبات بعد',mine.length?`<span class="cpbd">${mine.length}</span>`:'')}
+      ${loyCfg().on?R('data-a="loyOpen"','gift','نقاط الولاء','رصيدك ومكافآتك'):''}
+    </div>
+    ${wa||tel?`<div class="cpg rv" style="--d:180ms"><div class="cpgh">تواصل معنا</div>
+      ${wa?`<a class="cpr" href="https://wa.me/${wa}" target="_blank" rel="noopener"><span class="cpri" style="--c:#16A34A">${ic('msg',19)}</span><span class="g1"><b>واتساب</b><small>راسلنا مباشرة</small></span>${ic('back',16)}</a>`:''}
+      ${tel?`<a class="cpr" href="tel:${esc(tel)}"><span class="cpri" style="--c:#2563EB">${ic('phone',19)}</span><span class="g1"><b>اتصال</b><small dir="ltr" style="text-align:right">${esc(g.phone)}</small></span>${ic('back',16)}</a>`:''}
+    </div>`:''}
+    <button class="cpout rv" style="--d:210ms" data-a="cpLogout">${ic('lock',18)}تسجيل الخروج</button>
   </div>
   </div></div>`;
 }
+function mCp(){const s=mCp0();return s?`<div style="--ac:${esc(mcfg().accent||'#172554')}">${s}</div>`:''}
+function mCp0(){const cm=custMe();if(!cm)return '';const k=st.modal.k;
+  const pinI=(nm,ac,ph)=>`<span class="pinw"><input class="in" name="${nm}" type="password" inputmode="numeric" maxlength="4" autocomplete="${ac}" required placeholder="${ph}" style="letter-spacing:6px;text-align:center;font-size:20px"><button type="button" class="pin-eye" data-a="togglePin" aria-label="إظهار أو إخفاء الرمز" aria-pressed="false">${ic('eye',18)}</button></span>`;
+  if(k==='info')return `${mHd('user','بياناتي')}<form data-f="cProfile" class="stack"><input type="hidden" name="keepAddr" value="1"><label class="fld">الاسم<input class="in" name="name" required maxlength="40" value="${esc(cm.name)}" autocomplete="name"></label><label class="fld">رقم الجوال<input class="in" value="${esc(cm.phone)}" dir="ltr" style="text-align:right;background:#F8FAFC" disabled></label><div class="sub" style="font-size:12px;margin-top:-6px">رقم الجوال هو اسم الدخول لحسابك ولا يمكن تغييره.</div><button class="btn big cpbtn" type="submit">${ic('check',18)}حفظ</button></form>`;
+  if(k==='addr')return `${mHd('pin','عنوان التوصيل')}<form data-f="cProfile" class="stack"><input type="hidden" name="keepName" value="1"><label class="fld">العنوان<textarea class="in" name="addr" rows="3" maxlength="160" placeholder="الحي، الشارع، رقم المنزل، علامة مميزة" style="height:auto;padding-top:10px;resize:none">${esc(cm.addr||'')}</textarea></label><div class="sub" style="font-size:12px;margin-top:-6px">يُكتب تلقائيًا عند طلب التوصيل.</div><button class="btn big cpbtn" type="submit">${ic('check',18)}حفظ العنوان</button>${cm.addr?`<button type="button" class="btn" data-a="cpAddrClear" style="color:var(--red)">${ic('trash',16)}حذف العنوان</button>`:''}</form>`;
+  if(k==='pin')return `${mHd('lock','تغيير الرمز السري')}<form data-f="cPin" class="stack"><label class="fld">الرمز الحالي${pinI('old','current-password','••••')}</label><label class="fld">الرمز الجديد${pinI('pin','new-password','••••')}</label><button class="btn big cpbtn" type="submit">${ic('check',18)}تغيير الرمز</button></form>`;
+  if(k==='out')return `${mHd('lock','تسجيل الخروج')}<div class="stack"><div class="sub" style="text-align:center;font-size:14px;padding:6px 0">هل تريد تسجيل الخروج من حسابك؟<br>طلباتك ونقاطك محفوظة وتعود لها عند الدخول.</div><div class="grid2"><button class="btn" data-a="close">إلغاء</button><button class="btn d" data-a="cLogout">تسجيل الخروج</button></div></div>`;
+  return ''}
 Object.assign(A,{
   cAuth:d=>{st.cauth=d.m;render()},
-  cLogout:()=>{st.cme='';csess('');st.cauth='login';render();toast('تم تسجيل الخروج')}
+  cLogout:()=>{st.cme='';csess('');st.cauth='login';st.modal=null;render();toast('تم تسجيل الخروج')},
+  cpOpen:d=>{st.modal={type:'cp',k:d.k};renderModal()},
+  cpLogout:()=>{st.modal={type:'cp',k:'out'};renderModal()},
+  cpAddrClear:async()=>{const cm=custMe();if(!cm)return;const{id,...rest}=cm;await put('customers',id,{...rest,addr:''});st.modal=null;render();toast('تم حذف العنوان')},
+  cpReorder:d=>{const o=S.orders&&S.orders[d.id];if(!o)return;let n=0,miss=0;(o.items||[]).forEach(l=>{if(mAdd(l.pid,l.qty))n++;else miss++});if(!n){toast('أصناف هذا الطلب غير متاحة حاليًا',1);return}if(miss)toast(`أُضيفت ${n} أصناف، و${miss} غير متاحة حاليًا`);A.mBasket()}
 });
 Object.assign(F,{
   cSignup:async fd=>{const name=String(fd.get('name')||'').trim(),phone=normPhone(fd.get('phone')),pin=normDig(fd.get('pin')).trim(),pin2=normDig(fd.get('pin2')).trim(),addr=String(fd.get('addr')||'').trim();
@@ -3433,8 +3481,8 @@ Object.assign(F,{
     const phone=normPhone(fd.get('phone')),pin=normDig(fd.get('pin')).trim();const ex=Object.entries(S.customers||{}).find(([,c])=>c.pin&&normPhone(c.phone)===phone);
     if(ex&&(await hashPin(pin,ex[1].salt))===ex[1].pin){L.tries=0;st.cme=ex[0];csess(ex[0]);render();toast(`أهلًا ${ex[1].name}`);return}
     L.tries++;if(L.tries>=5){L.tries=0;L.lock=Date.now()+30000;toast('محاولات كثيرة، انتظر 30 ثانية',1)}else toast('رقم الجوال أو الرمز غير صحيح',1)},
-  cProfile:async fd=>{const cm=custMe();if(!cm)return;const name=String(fd.get('name')||'').trim();if(!name){toast('الاسم مطلوب',1);return}const{id,...rest}=cm;await put('customers',id,{...rest,name,addr:String(fd.get('addr')||'').trim()});render();toast('تم حفظ بياناتك')},
-  cPin:async fd=>{const cm=custMe();if(!cm)return;const old=normDig(fd.get('old')).trim(),pin=normDig(fd.get('pin')).trim();if((await hashPin(old,cm.salt))!==cm.pin){toast('الرمز الحالي غير صحيح',1);return}if(!/^\d{4}$/.test(pin)){toast('الرمز الجديد 4 أرقام',1);return}const salt=uid()+uid();const{id,...rest}=cm;await put('customers',id,{...rest,salt,pin:await hashPin(pin,salt)});render();toast('تم تغيير الرمز السري')}
+  cProfile:async fd=>{const cm=custMe();if(!cm)return;const name=fd.get('keepName')?cm.name:String(fd.get('name')||'').trim();if(!name){toast('الاسم مطلوب',1);return}const addr=fd.get('keepAddr')?(cm.addr||''):String(fd.get('addr')||'').trim();const{id,...rest}=cm;await put('customers',id,{...rest,name,addr});if(st.modal&&st.modal.type==='cp')st.modal=null;render();toast(fd.get('keepName')?'تم حفظ العنوان':'تم حفظ بياناتك')},
+  cPin:async fd=>{const cm=custMe();if(!cm)return;const old=normDig(fd.get('old')).trim(),pin=normDig(fd.get('pin')).trim();if((await hashPin(old,cm.salt))!==cm.pin){toast('الرمز الحالي غير صحيح',1);return}if(!/^\d{4}$/.test(pin)){toast('الرمز الجديد 4 أرقام',1);return}const salt=uid()+uid();const{id,...rest}=cm;await put('customers',id,{...rest,salt,pin:await hashPin(pin,salt)});render();if(st.modal&&st.modal.type==='cp')st.modal=null;render();toast('تم تغيير الرمز السري')}
 });
 
 st.cme=csess();
