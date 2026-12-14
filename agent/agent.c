@@ -167,7 +167,7 @@ done:
   return ok;
 }
 #else
-static void list_printers(buf_t *b) { bstr(b, "[\"Test Printer\"],\"default\":\"Test Printer\""); }
+static void list_printers(buf_t *b) { bstr(b, "[\"Microsoft Print to PDF\",\"XP-80C\",\"Kitchen WiFi\"],\"default\":\"XP-80C\""); }
 static int print_gray(const char *p, const unsigned char *px, int w, int h, int mm, const char *job, char *err, size_t errn) {
   (void)px; printf("PRINT printer=%s size=%dx%d mm=%d job=%s\n", p, w, h, mm, job); fflush(stdout); return 1;
 }
@@ -268,8 +268,27 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE hp, PWSTR cmd, int show) {
   (void)hp; (void)cmd; (void)show;
   HANDLE mx = CreateMutexW(NULL, TRUE, L"KashierPrintAgentMutex");
   if (GetLastError() == ERROR_ALREADY_EXISTS) { MessageBoxW(NULL, L"خدمة طباعة الكاشير تعمل بالفعل (تجدها بجانب الساعة).", L"طباعة الكاشير", MB_ICONINFORMATION | MB_RTLREADING | MB_RIGHT); return 0; }
+  /* تثبيت ذاتي: ينسخ نفسه إلى مجلد البرامج الخاص بالمستخدم ويعمل من هناك دائمًا */
+  {
+    wchar_t self[MAX_PATH], dir[MAX_PATH], dst[MAX_PATH];
+    GetModuleFileNameW(NULL, self, MAX_PATH);
+    DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", dir, MAX_PATH);
+    if (n > 0 && n < MAX_PATH - 40) {
+      wcscat(dir, L"\\KashierPrint"); CreateDirectoryW(dir, NULL);
+      swprintf(dst, MAX_PATH, L"%ls\\KashierPrint.exe", dir);
+      if (_wcsicmp(self, dst) != 0) {
+        if (CopyFileW(self, dst, FALSE) || GetFileAttributesW(dst) != INVALID_FILE_ATTRIBUTES) {
+          ReleaseMutex(mx); CloseHandle(mx);
+          STARTUPINFOW si; PROCESS_INFORMATION pi; memset(&si, 0, sizeof si); si.cb = sizeof si;
+          wchar_t cl[MAX_PATH + 4]; swprintf(cl, MAX_PATH + 4, L"\"%ls\"", dst);
+          if (CreateProcessW(dst, cl, NULL, NULL, FALSE, 0, NULL, dir, &si, &pi)) { CloseHandle(pi.hProcess); CloseHandle(pi.hThread); return 0; }
+          mx = CreateMutexW(NULL, TRUE, L"KashierPrintAgentMutex");
+        }
+      }
+    }
+  }
   WSADATA wd; WSAStartup(MAKEWORD(2, 2), &wd);
-  if (!auto_on()) auto_set(1);
+  auto_set(1);
   WNDCLASSW wc; memset(&wc, 0, sizeof wc); wc.lpfnWndProc = wndproc; wc.hInstance = hi; wc.lpszClassName = L"KashierPrintWnd"; RegisterClassW(&wc);
   HWND w = CreateWindowExW(0, L"KashierPrintWnd", L"", 0, 0, 0, 0, 0, HWND_MESSAGE, NULL, hi, NULL);
   memset(&nid, 0, sizeof nid); nid.cbSize = sizeof nid; nid.hWnd = w; nid.uID = 1; nid.uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE | NIF_INFO; nid.uCallbackMessage = WM_TRAY;

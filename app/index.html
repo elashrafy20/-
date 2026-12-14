@@ -1538,6 +1538,7 @@ textarea.in.flash{animation:aFlash .9s ease}@keyframes aFlash{0%{background:#ECF
 .prcmd .chip{flex:none;background:#1E293B;color:#fff;border-color:#334155}
 .prwarn{display:block!important;margin-top:6px;padding:8px 10px;border-radius:10px;background:#FFFBEB;color:#92400E!important}
 .prwarn code{background:#FEF3C7;padding:0 4px;border-radius:4px;unicode-bidi:isolate;white-space:nowrap}.prwarn .i{vertical-align:-3px;margin-inline-end:4px}
+.prok{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:#ECFDF5;color:#047857;margin-bottom:10px}.prok b{display:block;font-size:14px}.prok span{font-size:12.5px;font-weight:700}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
 
@@ -3995,7 +3996,11 @@ function mPrnAgent(){const c=prnCfg(),L=qzList,opt=(v)=>`<option value="">— ب
 function prnForm(){const f=document.querySelector('form[data-f=prnSave]');if(!f)return null;return {on:f.elements.on.checked,rc:f.elements.rc.value,kt:f.elements.kt.value,w:+f.elements.w.value,ktAuto:f.elements.ktAuto.checked}}
 Object.assign(F,{prnSave:async fd=>{prnSet({on:!!fd.get('on'),rc:fd.get('rc')||'',kt:fd.get('kt')||'',w:+fd.get('w')||80,ktAuto:!!fd.get('ktAuto')});st.modal=null;render();toast('تم حفظ إعدادات الطابعات على هذا الجهاز')}});
 Object.assign(A,{
-  prnOpen:()=>{st.modal={type:'prn'};renderModal()},
+  prnOpen:async()=>{st.modal={type:'prn'};renderModal();if(st.prnTab==='chrome')return;
+    try{const j=await agentStatus();qzList=j.printers||[];st.prnAgent=1;const c=prnCfg();
+      if(!c.rc&&!c.kt){const bad=/pdf|xps|onenote|fax|microsoft print|anydesk|send to/i,real=qzList.filter(n=>!bad.test(n));const rc=real.includes(j.default)?j.default:(real[0]||'');const kt=real.find(n=>n!==rc)||'';prnSet({on:true,rc,kt});toast(kt?'تم التعرف على الطابعتين وربطهما تلقائيًا ✓':'تم التعرف على طابعة الفواتير تلقائيًا ✓')}
+      if(!st.prnTab)st.prnTab='agent'}catch(e){st.prnAgent=0}
+    if(st.modal&&st.modal.type==='prn')renderModal()},
   prnFind:async()=>{const keep=prnForm();toast('جاري البحث عن الطابعات…');try{const j=await agentStatus();qzList=j.printers||[];if(keep)prnSet(keep);renderModal();toast(qzList.length?`تم العثور على ${qzList.length} طابعة`:'لم يتم العثور على طابعات',!qzList.length)}catch(e){toast(qzErr(e),1)}},
   prnTest:async d=>{const v=prnForm();if(!v)return;const name=v[d.k];if(!name){toast('اختر الطابعة أولًا',1);return}const W=v.w==58?384:576;
     try{await cvFonts();const D=cvDoc(W);D.text(cfg().name||'نظام الكاشير',28,800,'center');D.box(d.k==='rc'?'تجربة طابعة الفواتير':'تجربة طابعة المطبخ',22);D.text('الطباعة المباشرة تعمل بنجاح ✓',20,700,'center');D.row('الطابعة',name,16,600);D.row('الوقت',pdt(now()),16,500);D.hr();D.text('١٢٣٤٥٦٧٨٩٠ • 1234567890',18,600,'center');
@@ -4138,9 +4143,9 @@ async function locPage(){const tok=(location.hash.match(/^#loc=([a-z0-9]+)/)||[]
 /* ---------- إعداد الطباعة: بدون برامج (Chrome) أو ببرنامج الطباعة ---------- */
 const APPURL=()=>/claude/.test(location.host)||location.protocol!=='https:'?'https://kashier-tau.vercel.app':location.origin;
 const kioskArgs=k=>`--kiosk-printing --user-data-dir=C:\\Kashier\\${k} --app=${APPURL()}`;
-function mPrn(){const t=st.prnTab||'chrome',ka=kAuto(),kc=kcfg();
-  const tabs=`<div class="prtabs" role="tablist"><button type="button" role="tab" class="${t==='chrome'?'on':''}" aria-selected="${t==='chrome'}" data-a="prnTab" data-t="chrome">${ic('check',16)}بدون أي برنامج<em>موصى بها</em></button><button type="button" role="tab" class="${t==='agent'?'on':''}" aria-selected="${t==='agent'}" data-a="prnTab" data-t="agent">${ic('dl',16)}برنامج الطباعة</button></div>`;
-  if(t==='agent')return `${mHd('print','الطابعات الحرارية')}${tabs}<div class="banner lo" style="margin-bottom:10px">${ic('alert',18)}<span>إذا ظهرت رسالة «Smart App Control» ومنعت البرنامج، استخدم طريقة «بدون أي برنامج» فهي تعمل على كل الأجهزة.</span></div>${mPrnAgent()}`;
+function mPrn(){const t=st.prnTab||'agent',ka=kAuto(),kc=kcfg();
+  const tabs=`<div class="prtabs" role="tablist"><button type="button" role="tab" class="${t==='chrome'?'on':''}" aria-selected="${t==='chrome'}" data-a="prnTab" data-t="chrome">${ic('grid',16)}بدون برنامج (Chrome)</button><button type="button" role="tab" class="${t==='agent'?'on':''}" aria-selected="${t==='agent'}" data-a="prnTab" data-t="agent">${ic('dl',16)}برنامج الطباعة</button></div>`;
+  if(t==='agent')return `${mHd('print','الطابعات الحرارية')}${tabs}${st.prnAgent?`<div class="prok">${ic('check',18)}<span><b>برنامج طباعة الكاشير يعمل على هذا الجهاز</b>تم العثور على ${(qzList||[]).length} طابعة</span></div>`:st.prnAgent===0?`<div class="banner lo" style="margin-bottom:10px;align-items:flex-start">${ic('alert',18)}<span>البرنامج غير شغّال على هذا الجهاز. حمّله وشغّله مرة واحدة. إذا ظهرت رسالة «Smart App Control» افتح: أمان Windows ← التحكم في التطبيقات والمستعرض ← إعدادات Smart App Control ← إيقاف، ثم شغّل البرنامج.</span></div>`:`<div class="sub" style="margin-bottom:10px">${ic('search',14)} جاري البحث عن برنامج الطباعة…</div>`}${mPrnAgent()}`;
   const step=(n,title,body)=>`<div class="prstep"><span class="prnum">${n}</span><div class="g1"><b>${title}</b>${body}</div></div>`;
   const cmd=(k,label)=>`<div class="prcmd"><code dir="ltr">${esc(kioskArgs(k))}</code><button type="button" class="chip" data-a="prnCopy" data-k="${k}">${ic('copy',14)}نسخ</button></div>`;
   return `${mHd('print','الطابعات الحرارية')}${tabs}
@@ -4159,7 +4164,7 @@ function prnWinTest(k){const c=cfg();let box=document.getElementById('kPrintBox'
   box.innerHTML=`<div class="kp"><div class="kpc">${esc(c.name||'نظام الكاشير')}</div><div class="kph">${k==='rc'?'تجربة طابعة الفواتير':'تجربة طابعة المطبخ'}</div><div class="kpn">✓</div><div class="kpt">الطباعة تعمل بنجاح</div><div class="kpm"><span>${fdt(now())}</span></div><hr><div class="kpf">نظام الكاشير</div></div>`;
   const cl=()=>document.body.classList.remove('print-kt');document.body.classList.add('print-kt');window.addEventListener('afterprint',cl,{once:true});try{window.print()}catch(e){}setTimeout(cl,1500)}
 Object.assign(A,{
-  prnTab:d=>{st.prnTab=d.t;renderModal()},
+  prnTab:d=>{st.prnTab=d.t;renderModal();if(d.t==='agent'&&!st.prnAgent)A.prnOpen()},
   prnCopy:async d=>{const t=kioskArgs(d.k);try{await navigator.clipboard.writeText(t);toast('تم نسخ الأمر')}catch(e){prompt('انسخ الأمر:',t)}},
   prnKAuto:(d,el)=>{try{localStorage.setItem('pos_kauto',el.checked?'1':'0')}catch(e){}toast(el.checked?'ستُطبع تذاكر المطبخ الجديدة تلقائيًا من هذه النافذة':'أُوقفت الطباعة التلقائية في هذه النافذة')},
   prnWinTest:d=>prnBypass(()=>prnWinTest(d.k))
