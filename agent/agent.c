@@ -11,6 +11,7 @@
 #ifndef _UNICODE
 #define _UNICODE
 #endif
+#define FD_SETSIZE 512
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <windows.h>
@@ -24,6 +25,10 @@ typedef SOCKET sock_t;
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <unistd.h>
+#include <fcntl.h>
+#include <netdb.h>
+#include <sys/select.h>
+#include <errno.h>
 typedef int sock_t;
 #define CLOSESOCK close
 #define INVALID_SOCKET (-1)
@@ -39,7 +44,7 @@ typedef int sock_t;
 #include "stb_image.h"
 
 #define PORT 17777
-#define VERSION "1.0"
+#define VERSION "1.1"
 #define MAX_BODY (24 * 1024 * 1024)
 
 /* ---------------- أدوات نصية ---------------- */
@@ -173,6 +178,91 @@ static int print_gray(const char *p, const unsigned char *px, int w, int h, int 
 }
 #endif
 
+/* ---------------- طابعات الشبكة (منفذ 9100) ---------------- */
+static void set_nb(sock_t s, int on) {
+#ifdef _WIN32
+  u_long m = on ? 1 : 0; ioctlsocket(s, FIONBIO, &m);
+#else
+  int f = fcntl(s, F_GETFL, 0); fcntl(s, F_SETFL, on ? (f | O_NONBLOCK) : (f & ~O_NONBLOCK));
+#endif
+}
+/* يحصل على بادئات الشبكات المحلية مثل 192.168.1 */
+static int local_nets(char nets[][16], int max) {
+  int n = 0; char host[256];
+#ifndef _WIN32
+  if (getenv("AGENT_NET")) { snprintf(nets[0], 16, "%s", getenv("AGENT_NET")); return 1; }
+#endif
+  if (gethostname(host, sizeof host) != 0) return 0;
+  struct addrinfo hints, *res = NULL, *p; memset(&hints, 0, sizeof hints); hints.ai_family = AF_INET;
+  if (getaddrinfo(host, NULL, &hints, &res) != 0) return 0;
+  for (p = res; p && n < max; p = p->ai_next) {
+    unsigned char *b = (unsigned char *)&((struct sockaddr_in *)p->ai_addr)->sin_addr;
+    if (b[0] == 127 || (b[0] == 169 && b[1] == 254)) continue;
+    char pre[16]; snprintf(pre, sizeof pre, "%d.%d.%d", b[0], b[1], b[2]);
+    int dup = 0; for (int i = 0; i < n; i++) if (!strcmp(nets[i], pre)) dup = 1;
+    if (!dup) strcpy(nets[n++], pre);
+  }
+  freeaddrinfo(res); return n;
+}
+/* يفحص شبكة /24 بحثًا عن أجهزة يفتح فيها منفذ الطباعة 9100 */
+static int scan_net(const char *pre, char out[][16], int nout, int max) {
+  for (int start = 1; start <= 254 && nout < max; start += 60) {
+    sock_t ss[60]; int ids[60], cnt = 0; fd_set wf, ef; FD_ZERO(&wf); FD_ZERO(&ef); int mx = 0;
+    for (int i = start; i < start + 60 && i <= 254; i++) {
+      sock_t s = socket(AF_INET, SOCK_STREAM, 0); if (s == INVALID_SOCKET) continue;
+      set_nb(s, 1);
+      struct sockaddr_in a; memset(&a, 0, sizeof a); a.sin_family = AF_INET; a.sin_port = htons(9100);
+      char ip[24]; snprintf(ip, sizeof ip, "%s.%d", pre, i); a.sin_addr.s_addr = inet_addr(ip);
+      connect(s, (struct sockaddr *)&a, sizeof a);
+      FD_SET(s, &wf); FD_SET(s, &ef); if ((int)s > mx) mx = (int)s; ss[cnt] = s; ids[cnt] = i; cnt++;
+    }
+    struct timeval tv = {0, 450000};
+    if (cnt && select(mx + 1, NULL, &wf, &ef, &tv) > 0) {
+      for (int k = 0; k < cnt; k++) {
+        if (FD_ISSET(ss[k], &wf) && !FD_ISSET(ss[k], &ef)) {
+          int e = 0; socklen_t el = sizeof e; getsockopt(ss[k], SOL_SOCKET, SO_ERROR, (char *)&e, &el);
+          if (!e && nout < max) snprintf(out[nout++], 16, "%s.%d", pre, ids[k]);
+        }
+      }
+    }
+    for (int k = 0; k < cnt; k++) CLOSESOCK(ss[k]);
+  }
+  return nout;
+}
+static int send_all(sock_t s, const unsigned char *d, size_t n) {
+  while (n) { int k = send(s, (const char *)d, n > 65536 ? 65536 : (int)n, 0); if (k <= 0) return 0; d += k; n -= (size_t)k; }
+  return 1;
+}
+/* يطبع الصورة مباشرة على طابعة شبكة بأوامر ESC/POS النقطية ثم يقص الورق */
+static int print_raw_ip(const char *ip, int port, const unsigned char *px, int w, int h, char *err, size_t errn) {
+  sock_t s = socket(AF_INET, SOCK_STREAM, 0); if (s == INVALID_SOCKET) { snprintf(err, errn, "socket failed"); return 0; }
+  struct sockaddr_in a; memset(&a, 0, sizeof a); a.sin_family = AF_INET; a.sin_port = htons((unsigned short)port); a.sin_addr.s_addr = inet_addr(ip);
+  set_nb(s, 1); connect(s, (struct sockaddr *)&a, sizeof a);
+  fd_set wf; FD_ZERO(&wf); FD_SET(s, &wf); struct timeval tv = {3, 0};
+  int e = 1; socklen_t el = sizeof e;
+  if (select((int)s + 1, NULL, &wf, NULL, &tv) <= 0 || (getsockopt(s, SOL_SOCKET, SO_ERROR, (char *)&e, &el), e)) { CLOSESOCK(s); snprintf(err, errn, "printer not reachable %s", ip); return 0; }
+  set_nb(s, 0);
+  int bw = (w + 7) / 8; buf_t b = {0};
+  bput(&b, "\x1b\x40", 2);
+  for (int y0 = 0; y0 < h; y0 += 240) {
+    int n = h - y0 < 240 ? h - y0 : 240;
+    unsigned char hd[8] = {0x1d, 0x76, 0x30, 0x00, (unsigned char)(bw & 255), (unsigned char)(bw >> 8), (unsigned char)(n & 255), (unsigned char)(n >> 8)};
+    bput(&b, (const char *)hd, 8);
+    unsigned char *row = calloc(bw, 1);
+    for (int y = y0; y < y0 + n; y++) {
+      memset(row, 0, bw);
+      for (int x = 0; x < w; x++) if (px[(size_t)y * w + x] < 150) row[x >> 3] |= (unsigned char)(0x80 >> (x & 7));
+      bput(&b, (const char *)row, bw);
+    }
+    free(row);
+  }
+  bput(&b, "\x1b\x64\x04\x1d\x56\x42\x00", 7);
+  int ok = send_all(s, (const unsigned char *)b.p, b.n);
+  CLOSESOCK(s); free(b.p);
+  if (!ok) snprintf(err, errn, "send failed");
+  return ok;
+}
+
 /* ---------------- خادم HTTP صغير ---------------- */
 static void send_resp(sock_t c, int code, const char *origin, const char *ctype, const char *body) {
   char hdr[1024];
@@ -212,14 +302,29 @@ static void handle(sock_t c) {
     buf_t b = {0}; bstr(&b, "{\"ok\":true,\"app\":\"kashier-print\",\"v\":\"" VERSION "\",\"printers\":"); list_printers(&b); bstr(&b, "}");
     send_resp(c, 200, origin, NULL, b.p); free(b.p); free(r.p); return;
   }
+  if (!strcmp(method, "GET") && !strcmp(path, "/scan")) {
+    char nets[8][16]; int nn = 0; char netq[16] = "";
+    if (qparam(query, "net", netq, sizeof netq) && *netq) { strcpy(nets[0], netq); nn = 1; } else nn = local_nets(nets, 8);
+    char found[64][16]; int nf = 0;
+    for (int i = 0; i < nn && nf < 64; i++) nf = scan_net(nets[i], found, nf, 64);
+    buf_t b = {0}; bstr(&b, "{\"ok\":true,\"nets\":[");
+    for (int i = 0; i < nn; i++) { if (i) bstr(&b, ","); bjson(&b, nets[i]); }
+    bstr(&b, "],\"printers\":[");
+    for (int i = 0; i < nf; i++) { if (i) bstr(&b, ","); bjson(&b, found[i]); }
+    bstr(&b, "]}");
+    send_resp(c, 200, origin, NULL, b.p); free(b.p); free(r.p); return;
+  }
   if (!strcmp(method, "POST") && !strcmp(path, "/print")) {
     char printer[1024] = "", mmS[16] = "80", job[256] = "Kashier", err[256] = "";
+    char ip[64] = "", portS[8] = "9100";
     qparam(query, "printer", printer, sizeof printer); qparam(query, "mm", mmS, sizeof mmS); qparam(query, "name", job, sizeof job);
-    if (!*printer) { send_resp(c, 400, origin, NULL, "{\"ok\":false,\"err\":\"no printer\"}"); free(r.p); return; }
+    qparam(query, "ip", ip, sizeof ip); qparam(query, "port", portS, sizeof portS);
+    if (!*printer && !*ip) { send_resp(c, 400, origin, NULL, "{\"ok\":false,\"err\":\"no printer\"}"); free(r.p); return; }
     size_t bn = 0; unsigned char *png = b64dec(r.p + hend, (size_t)clen, &bn);
     int w = 0, h = 0, ch = 0; unsigned char *px = stbi_load_from_memory(png, (int)bn, &w, &h, &ch, 1); free(png);
     if (!px) { send_resp(c, 400, origin, NULL, "{\"ok\":false,\"err\":\"bad image\"}"); free(r.p); return; }
-    int ok = print_gray(printer, px, w, h, atoi(mmS), job, err, sizeof err); stbi_image_free(px);
+    int ok = *ip ? print_raw_ip(ip, atoi(portS) > 0 ? atoi(portS) : 9100, px, w, h, err, sizeof err) : print_gray(printer, px, w, h, atoi(mmS), job, err, sizeof err);
+    stbi_image_free(px);
     if (ok) send_resp(c, 200, origin, NULL, "{\"ok\":true}");
     else { buf_t b = {0}; bstr(&b, "{\"ok\":false,\"err\":"); bjson(&b, err); bstr(&b, "}"); send_resp(c, 200, origin, NULL, b.p); free(b.p); }
     free(r.p); return;
