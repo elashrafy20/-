@@ -1768,6 +1768,14 @@ textarea.in.flash{animation:aFlash .9s ease}@keyframes aFlash{0%{background:#ECF
 .atr>.btn{margin-inline-start:auto}
 .mesal .kv,.s-emp .mesal .kv{padding:8px 0}
 .mesnet{background:#F0FDF4;border:0!important;border-radius:14px;padding:12px 14px!important;margin-top:8px}
+.cpchip{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:9px 10px 9px 12px;border-radius:16px;border:1.5px dashed #C4B5FD;background:#FAF7FF;text-align:right;font:inherit;color:inherit;transition:transform .12s}
+.cpchip:active{transform:scale(.99)}.cpchip .g1{display:flex;flex-direction:column;min-width:0;border:0;background:none;padding:0;text-align:right;font:inherit;color:inherit;flex:1}
+.cpchip b{font-size:14px;color:#5B21B6}.cpchip small{font-size:11.5px;color:#7C3AED;opacity:.85}
+.cpci{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#EDE9FE;color:#6D28D9;flex:none}
+.cpgo{font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#8B5CF6,#6D28D9);padding:7px 14px;border-radius:11px;flex:none;box-shadow:0 6px 14px -8px rgba(109,40,217,.8)}
+.cpchip.on{border-style:solid;border-color:#86EFAC;background:#F0FDF4}.cpchip.on b{color:#047857}.cpchip.on small{color:#059669}.cpchip.on .cpci{background:#DCFCE7;color:#047857}
+.cpchip.bad{border-color:#FCA5A5;background:#FEF2F2}.cpchip.bad b{color:#B91C1C}.cpchip.bad small{color:#DC2626}.cpchip.bad .cpci{background:#FEE2E2;color:#B91C1C}
+.cpcx{width:34px!important;height:34px!important;border:0!important;background:rgba(255,255,255,.7)!important;color:#64748B!important}
 /* ===== موقع البصمة ===== */
 .geos{border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;background:#fff}
 .geok{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#ECFDF5;color:#047857}.geok .g1{display:flex;flex-direction:column;min-width:0}.geok b{font-size:13.5px}.geok small{font-size:12px;color:#065F46}.geok.no{background:#FFFBEB;color:#B45309}.geok.no small{color:#92400E}
@@ -1993,7 +2001,7 @@ function vSale(){
   <div class="row sp"><div class="g1"><div class="tt">بيع جديد</div>${sh?`<span class="pill ok"><i></i>الوردية مفتوحة${wide&&u?' • '+esc(u.name):''}</span>`:`<span class="pill lo"><i></i>لا توجد وردية مفتوحة</span>`}</div>
   <div class="row">${held.length?`<button class="ib sm" data-a="heldList" aria-label="الفواتير المعلّقة (${held.length})" title="الفواتير المعلّقة (F9)">${ic('list')}<span class="ct">${held.length}</span></button>`:''}${wide?'':`<button class="btn" style="min-height:44px;padding:0 14px" data-a="hold" ${st.cart.length?'':'disabled'}>${ic('pause',18)}تعليق</button>`}</div></div>
   <div class="row"><label class="srch">${ic('search')}<span style="position:absolute;width:1px;height:1px;overflow:hidden">بحث أو باركود</span><input id="sq" data-i="q" value="${esc(st.q)}" placeholder="ابحث أو امسح الباركود" autocomplete="off" enterkeyhint="search"><button type="button" id="sqClr" class="sqclr" data-a="clearSq" aria-label="مسح البحث" ${st.q?'':'hidden'}>${ic('x',16)}</button></label><button class="scanb" data-a="camScan" aria-label="مسح الباركود بالكاميرا" title="مسح بالكاميرا">${ic('scan',22)}</button></div>
-  ${wide?'':`<div class="sdlv">${dlvBox()}</div>`}
+  ${wide?'':`<div class="sdlv">${dlvBox()}${cpChip()}</div>`}
   ${cs.length?`<div class="chips"><button class="chip ${st.cat==='all'?'on':''}" data-a="cat" data-c="all">الكل<i class="cn">${allP.length}</i></button>${cs.map(c=>`<button class="chip ${st.cat===c?'on':''}" data-a="cat" data-c="${esc(c)}">${esc(c)}<i class="cn">${catN[c]||0}</i></button>`).join('')}</div>`:''}
   ${wide?`<div class="skbd" aria-hidden="true"><span><kbd>F2</kbd>بحث / باركود</span><span><kbd>F4</kbd>إتمام الدفع</span><span><kbd>F8</kbd>تعليق</span><span><kbd>F9</kbd>المعلّقة</span></div>`:''}
   </div>
@@ -2746,7 +2754,7 @@ function renderModal(){
   const m=st.modal;const fb=document.querySelector('.nav .fab');if(fb){const o=!!(m&&m.type==='quick');fb.classList.toggle('open',o);fb.setAttribute('aria-expanded',o)}
   if(!m){$('#modal').innerHTML='';st._mt=null;if(st._stash){Object.assign(st,st._stash);st._stash=null;if(st.view==='sale')render()}return}
   const key=m.type+'|'+(m.id||'');const fresh=st._mt!==key;st._mt=key;
-  const B={ntf:mNtf,psrc:mPsrc,hrreq:mHrReq,hradj:mHrAdj,cmpr:mCmpReply,hrset:mHrSet,bill:mBill,cp:mCp,safe:mSafe,retd:mRetView,qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,prn:mPrn,dlv:mDlv,dlvok:mDlvOk,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
+  const B={cpq:mCpq,ntf:mNtf,psrc:mPsrc,hrreq:mHrReq,hradj:mHrAdj,cmpr:mCmpReply,hrset:mHrSet,bill:mBill,cp:mCp,safe:mSafe,retd:mRetView,qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,prn:mPrn,dlv:mDlv,dlvok:mDlvOk,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
   const LG=new Set(['dlv','product','coupon','catEdit','featPick','bulk','menuItem','order','drv','ret','quick','purchase','purView','mprod','basket']);
   $('#modal').innerHTML=`<div class="ov${fresh?' anim':''}" data-a="ovClose"><div class="md${m.type==='cart'||m.type==='basket'?' full':''}${m.type==='quick'?' qmd':''}${m.type==='pay'?' paymd':''}${LG.has(m.type)?' md-lg':''}" role="dialog" aria-modal="true">${B()}</div></div>`;
   if(fresh&&WIDE()&&['product','customer','user','coupon','catEdit','adjust'].includes(m.type)){setTimeout(()=>{const inp=document.querySelector('.md form input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio])');if(inp)inp.focus()},30)}
@@ -4875,6 +4883,17 @@ Object.assign(A,{
     try{const p=await geoFix(16000,15,3),dd=Math.round(geoDist(g,p)),tol=Math.round(geoTol(g,p));toast(dd<=tol?`أنت داخل النطاق ✓ المسافة ${dd} م من ${tol} م المسموح`:`خارج النطاق: المسافة ${dd} م والمسموح ${tol} م. زد النطاق أو أعد تحديد الموقع`,dd>tol)}
     catch(e){toast(geoErr(e),1)}finally{st._geo=0;el.disabled=false;el.innerHTML=t}}
 });
+
+/* ---- كود الخصم من شاشة البيع ---- */
+const cartSub=()=>r2(st.cart.filter(l=>l.pid!=='__del').reduce((a,l)=>a+l.price*l.qty,0));
+function cpChip(){if(st.coupon){const r=couponEval(st.coupon,cartSub(),{where:'pos',custId:st.cust});
+    return `<div class="cpchip on${r.ok?'':' bad'}"><span class="cpci">${ic(r.ok?'tag':'alert',18)}</span><button type="button" class="g1" data-a="cpQuick"><b><span dir="ltr">${esc(st.coupon.code)}</span>${r.ok?` • وفّرت ${fmt(r.disc)}`:''}</b><small>${r.ok?'كود الخصم مطبّق على الفاتورة':esc(r.err)}</small></button><button type="button" class="ib cpcx" data-a="cpRemove" data-w="pos" aria-label="إزالة كود الخصم">${ic('x',16)}</button></div>`}
+  return `<button type="button" class="cpchip" data-a="cpQuick"><span class="cpci">${ic('tag',18)}</span><span class="g1"><b>لديك كود خصم؟</b><small>اضغط لإدخال الكود وتطبيقه على الفاتورة</small></span><span class="cpgo">إدخال</span></button>`}
+function mCpq(){const r=st.coupon?couponEval(st.coupon,cartSub(),{where:'pos',custId:st.cust}):null,t=calc(st.cart,st.disc,st.dt);
+  return `${mHd('tag','كود الخصم')}<div class="stack" style="gap:12px">${cpBox('pos')}
+  <div class="card kvs" style="padding:4px 14px"><div class="kv"><span>المجموع قبل الكود</span><b>${M(cartSub())}</b></div>${r&&r.ok?`<div class="kv" style="color:#0F766E"><span>خصم الكود</span><b>− ${M(r.disc)}</b></div>`:''}<div class="kv" style="border-top:1px dashed var(--line)"><b>الإجمالي</b><b style="font-size:20px;color:var(--navy)">${M(t.total)}</b></div></div>
+  <button type="button" class="btn ${r&&r.ok?'p':''} big" data-a="close">${r&&r.ok?ic('check',18)+'تم':'إغلاق'}</button></div>`}
+Object.assign(A,{cpQuick:()=>{if(!st.cart.filter(l=>l.pid!=='__del').length){toast('أضف أصنافًا للفاتورة أولًا ثم أدخل الكود',1);return}st.modal={type:'cpq'};renderModal();if(!st.coupon)setTimeout(()=>{const i=$('#cpIn-pos');if(i)i.focus()},120)}});
 
 init();
 }
