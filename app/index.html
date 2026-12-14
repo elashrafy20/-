@@ -1874,6 +1874,16 @@ body.lvmode{background:#fff}
 .lvdt{display:flex;align-items:center;gap:10px;background:#F8FAFC;border-radius:16px;padding:10px 16px}.lvdt div{display:flex;flex-direction:column}.lvdt span{font-size:11px;color:var(--mut)}.lvdt b{font-size:13.5px;color:var(--navy)}.lvdt i{width:28px;height:2px;background:#CBD5E1;border-radius:2px}
 .lvbk{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:13px;font-weight:800;color:#047857;background:#ECFDF5;border-radius:99px;padding:6px 14px}.lvwish{margin:0;font-size:13px;color:var(--mut)}
 .lvskip{border:0;background:none;color:#64748B;font-size:13px;font-weight:700;text-decoration:underline;padding:10px}
+
+/* ===== حذف البيانات ===== */
+.wpbtn{width:100%;color:#B91C1C!important;border-color:#FECACA!important;background:#FEF2F2!important}
+.wpl{display:flex;flex-direction:column;gap:6px}.wpi{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:#fff;cursor:pointer;position:relative}
+.wpi input{position:absolute;opacity:0;pointer-events:none}.wpi .g1{display:flex;flex-direction:column}.wpi b{font-size:13.5px}.wpi small{font-size:11.5px;color:var(--mut)}
+.wpic{width:36px;height:36px;border-radius:11px;background:#F1F5F9;color:#475569;display:grid;place-items:center;flex:none}
+.wpck{width:24px;height:24px;border-radius:8px;border:2px solid #CBD5E1;display:grid;place-items:center;color:transparent;flex:none}
+.wpi:has(input:checked){border-color:#DC2626;background:#FEF2F2}.wpi:has(input:checked) .wpic{background:#FEE2E2;color:#B91C1C}.wpi:has(input:checked) .wpck{background:#DC2626;border-color:#DC2626;color:#fff}
+.wpi.z{opacity:.5;cursor:default}
+.wpprog{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 0;text-align:center}.wpbar{width:100%;height:12px;border-radius:99px;background:#F1F5F9;overflow:hidden}.wpbar i{display:block;height:100%;background:linear-gradient(90deg,#F87171,#DC2626);border-radius:99px;transition:width .3s}.wpprog small{color:var(--mut)}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
 
@@ -2821,6 +2831,7 @@ function vSettings(){
   <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="sndOpen"><span class="th" style="background:#EFF6FF;color:var(--blue)">${ic('bell')}</span><span class="g1"><b>الأصوات والتنبيهات</b><div class="sub" style="font-size:12px">${sndCfg().on?'مفعّلة':'متوقفة'} • صوت الطلبات الجديدة والمنيو</div></span>${ic('back',18)}</button>
   <div class="card stack" style="margin-bottom:12px;gap:10px"><div class="row" style="gap:10px"><span class="th" style="background:#F5F3FF;color:#6D28D9">${ic('shield')}</span><span class="g1"><b>النسخ الاحتياطي ونقل البيانات</b><div class="sub">${mode==='cvx'?'بياناتك محفوظة سحابيًا وتتزامن لحظيًا بين كل الأجهزة.':'صدّر نسخة من كل بياناتك لنقلها إلى النسخة المنشورة أو للاحتفاظ بها.'}</div></span></div>
   <div class="grid2"><button class="btn" type="button" data-a="bkExport">${ic('dl',18)}تصدير نسخة</button><label class="btn" style="cursor:pointer">${ic('up',18)}استيراد نسخة<input type="file" accept=".json,application/json" id="bkFile" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
+  <button class="btn wpbtn" type="button" data-a="wipeOpen">${ic('trash',18)}حذف البيانات التجريبية</button>
   ${mode==='cvx'?`<div class="row sp" style="background:var(--bg);border-radius:12px;padding:8px 12px"><span class="sub">رابط ربط جهاز جديد</span><button class="btn" type="button" data-a="cvxLink" style="min-height:36px">${ic('copy',16)}نسخ الرابط</button></div>`:''}</div>
   <form data-f="settings" class="stack"><div class="card stack"><h2>بيانات المنشأة</h2>
   <label class="fld">اسم المنشأة<input class="in" name="name" value="${esc(c.name)}"></label>
@@ -2872,11 +2883,24 @@ function renderLeave(u,lv){const app=$('#app');app.className='app v-leave';const
   <button class="lvskip" data-a="lvSkip">الدخول إلى حسابي</button></div>`;
   renderModal();
   if(!lvTimer)lvTimer=setInterval(()=>{const u2=me(),l2=u2&&onLeave(u2.id);if(!l2||!document.querySelector('.lvs')){lvStop();if(authed())render();return}const x=lvLeft(l2);if(x.ms<=0){lvStop();render();return}['d','h','m','s'].forEach(k=>{const e=document.getElementById('lv_'+k);if(e)e.textContent=String(x[k]).padStart(2,'0')})},1000)}
+
+/* -------- حذف البيانات التجريبية -------- */
+const WIPE=[['sales','المبيعات والفواتير والمرتجعات','rec',['sales','returns','held','cpays']],['orders','الطلبات وتذاكر المطبخ','send',['orders','kitchen']],['money','المصروفات والورديات والخزينة','wallet',['expenses','shifts','safe']],['purchases','فواتير المشتريات','bag',['purchases']],['customers','العملاء','users',['customers']],['products','المنتجات والأقسام وحركات المخزون','box',['products','cats','moves']],['hr','الحضور والسلف والطلبات والرواتب','fp',['att','hr']],['bills','الالتزامات الشهرية','rec',['bills']],['coupons','أكواد الخصم','tag',['coupons']]];
+const wipeN=g=>g[3].reduce((a,c)=>a+Object.keys(S[c]||{}).length,0);
+function mWipe(){const m=st.modal,sel=m.sel||{};if(m.busy)return `${mHd('trash','جاري الحذف…')}<div class="wpprog"><div class="wpbar"><i id="wpBar" style="width:0%"></i></div><b id="wpTx">جاري التحضير…</b><small>لا تغلق الصفحة حتى ينتهي الحذف</small></div>`;
+  const total=WIPE.filter(g=>sel[g[0]]).reduce((a,g)=>a+wipeN(g),0);
+  return `${mHd('trash','حذف البيانات التجريبية')}<div class="stack"><div class="banner out" style="padding:10px 12px;line-height:1.6">${ic('alert',18)}<span>اختر البيانات التي تريد حذفها نهائيًا من كل الأجهزة. <b>لا يمكن التراجع</b> إلا من نسخة احتياطية.</span></div>
+  <div class="wpl">${WIPE.map(g=>{const n=wipeN(g);return `<label class="wpi ${n?'':'z'}"><input type="checkbox" data-a="wpSel" data-g="${g[0]}" ${sel[g[0]]?'checked':''} ${n?'':'disabled'}><span class="wpic">${ic(g[2],18)}</span><span class="g1"><b>${g[1]}</b><small>${n?n+' سجل':'لا توجد بيانات'}</small></span><i class="wpck">${ic('check',14)}</i></label>`}).join('')}</div>
+  <div class="row" style="gap:8px"><button type="button" class="chip" data-a="wipeAll" data-v="1">تحديد الكل</button><button type="button" class="chip" data-a="wipeAll" data-v="0">إلغاء التحديد</button></div>
+  <div class="sub" style="font-size:12px">لن تُحذف حسابات المستخدمين ولا إعدادات المحل والمنيو.</div>
+  <label class="rtsw"><span class="g1"><b>تنزيل نسخة احتياطية قبل الحذف</b><small>للاحتياط، يمكنك استرجاعها لاحقًا</small></span><input type="checkbox" id="wpBk" checked><i></i></label>
+  <label class="fld">للتأكيد اكتب كلمة <b>حذف</b><input class="in" id="wpCf" autocomplete="off" placeholder="حذف"></label>
+  <button class="btn d big" id="wpGo" data-a="wipeGo" ${total?'':'disabled'}>${ic('trash',18)}${total?`حذف ${total} سجل نهائيًا`:'اختر ما تريد حذفه'}</button></div>`}
 function renderModal(){
   const m=st.modal;const fb=document.querySelector('.nav .fab');if(fb){const o=!!(m&&m.type==='quick');fb.classList.toggle('open',o);fb.setAttribute('aria-expanded',o)}
   if(!m){$('#modal').innerHTML='';st._mt=null;if(st._stash){Object.assign(st,st._stash);st._stash=null;if(st.view==='sale')render()}return}
   const key=m.type+'|'+(m.id||'');const fresh=st._mt!==key;st._mt=key;
-  const B={cpq:mCpq,ntf:mNtf,psrc:mPsrc,hrreq:mHrReq,hradj:mHrAdj,cmpr:mCmpReply,hrset:mHrSet,bill:mBill,cp:mCp,safe:mSafe,retd:mRetView,qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,prn:mPrn,dlv:mDlv,dlvok:mDlvOk,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
+  const B={wipe:mWipe,cpq:mCpq,ntf:mNtf,psrc:mPsrc,hrreq:mHrReq,hradj:mHrAdj,cmpr:mCmpReply,hrset:mHrSet,bill:mBill,cp:mCp,safe:mSafe,retd:mRetView,qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,prn:mPrn,dlv:mDlv,dlvok:mDlvOk,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
   const LG=new Set(['dlv','product','coupon','catEdit','featPick','bulk','menuItem','order','drv','ret','quick','purchase','purView','mprod','basket']);
   $('#modal').innerHTML=`<div class="ov${fresh?' anim':''}" data-a="ovClose"><div class="md${m.type==='cart'||m.type==='basket'?' full':''}${m.type==='quick'?' qmd':''}${m.type==='pay'?' paymd':''}${LG.has(m.type)?' md-lg':''}" role="dialog" aria-modal="true">${B()}</div></div>`;
   if(fresh&&WIDE()&&['product','customer','user','coupon','catEdit','adjust'].includes(m.type)){setTimeout(()=>{const inp=document.querySelector('.md form input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio])');if(inp)inp.focus()},30)}
@@ -5057,6 +5081,19 @@ function ldrShow(){const l=document.getElementById('ldr');if(l){delete l.dataset
 function ldrHide(){const l=document.getElementById('ldr');if(!l||l.dataset.h)return;ldrProg(1);l.dataset.h=1;setTimeout(()=>l.classList.add('out'),180);setTimeout(()=>{l.style.display='none'},800);}
 
 Object.assign(A,{lvSkip:()=>{st.lvSkip=1;lvStop();render()}});
+Object.assign(A,{
+  wipeOpen:()=>{if(!isAdmin())return;st.modal={type:'wipe',sel:{}};renderModal()},
+  wpSel:(d,t)=>{const m=st.modal;if(!m||m.type!=='wipe')return;setTimeout(()=>{if(t.checked)m.sel[d.g]=1;else delete m.sel[d.g];const total=WIPE.filter(g=>m.sel[g[0]]).reduce((a,g)=>a+wipeN(g),0),b=$('#wpGo');if(b){b.disabled=!total;b.innerHTML=ic('trash',18)+(total?`حذف ${total} سجل نهائيًا`:'اختر ما تريد حذفه')}},0)},
+  wipeAll:d=>{const m=st.modal;if(!m||m.type!=='wipe')return;m.sel={};if(d.v==='1')WIPE.forEach(g=>{if(wipeN(g))m.sel[g[0]]=1});const bk=$('#wpBk')?.checked,cf=$('#wpCf')?.value||'';renderModal();const b=$('#wpBk');if(b)b.checked=bk!==false;const c=$('#wpCf');if(c)c.value=cf},
+  wipeGo:async()=>{const m=st.modal;if(!m||m.type!=='wipe'||!isAdmin())return;if(String($('#wpCf')?.value||'').trim()!=='حذف'){toast('اكتب كلمة «حذف» للتأكيد',1);$('#wpCf')?.focus();return}
+    const gs=WIPE.filter(g=>m.sel[g[0]]);const jobs=[];gs.forEach(g=>g[3].forEach(c=>Object.keys(S[c]||{}).forEach(id=>jobs.push([c,id]))));if(!jobs.length)return;
+    if($('#wpBk')?.checked){try{await A.bkExport()}catch(e){}await new Promise(r=>setTimeout(r,600))}
+    m.busy=1;renderModal();let done=0;const upd=()=>{const b=$('#wpBar'),t=$('#wpTx');if(b)b.style.width=Math.round(done/jobs.length*100)+'%';if(t)t.textContent=`تم حذف ${done} من ${jobs.length}`};
+    const q=jobs.slice();const worker=async()=>{while(q.length){const[c,id]=q.shift();try{await del(c,id)}catch(e){}done++;if(done%5===0||!q.length)upd()}};
+    await Promise.all(Array.from({length:mode==='cvx'?8:1},worker));if(mode==='local')saveLocal();
+    st.modal=null;st.cart.length=0;render();toast(`تم حذف ${done} سجل • النظام نظيف الآن`)}
+});
+
 init();
 }
 </script>
