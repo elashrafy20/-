@@ -1721,6 +1721,53 @@ textarea.in.flash{animation:aFlash .9s ease}@keyframes aFlash{0%{background:#ECF
 @media (max-width:360px){.nav button{font-size:9.5px}.nav .nico{width:42px}}
 @media (prefers-reduced-motion:reduce){.nav .nico,.nav .nb{animation:none;transition:none}}
 .sdlv{margin:2px 0 2px}.sdlv .dlvbox{margin:0}
+
+/* ===== تحسين الإعدادات والموظفين ===== */
+.s-settings .card.li{margin-bottom:0!important;border-radius:0;border-bottom:1px solid #EEF1F5;padding:12px 14px;gap:12px;min-height:66px!important;box-shadow:none;transition:background .15s}
+.s-settings .card.li:active{background:#F8FAFC}
+.s-settings .top+.card.li{border-radius:20px 20px 0 0}
+.s-settings .card.li:has(+ .card:not(.li)){border-radius:0 0 20px 20px;margin-bottom:14px!important;box-shadow:0 10px 24px -20px rgba(23,37,84,.5)}
+.s-settings .card.li .th{width:42px;height:42px;border-radius:13px}
+.s-settings .card.li b{font-size:15px}
+.s-settings .card.li>svg:last-child{color:#CBD5E1;flex:none}
+.s-settings .card{border-radius:20px}
+.s-settings form .card h2{display:flex;align-items:center;gap:8px;font-size:15.5px;padding-bottom:10px;margin-bottom:2px;border-bottom:1px solid #F1F3F6}
+.s-settings form .card h2::before{content:"";width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,#3B82F6,#1D4ED8)}
+.s-settings form .card{gap:12px}
+.s-settings form>.btn.p.big{position:sticky;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 14px 28px -12px rgba(37,99,235,.7),0 0 0 6px var(--bg,#F5F7FA)}
+@media (max-width:1023px){.s-settings form>.btn.p.big{bottom:calc(92px + env(safe-area-inset-bottom))}}
+.s-staff .top .g1,.s-emp .top .g1{min-width:0}
+.s-staff .top .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-staff .top .btn.p{min-height:44px;padding:0 14px;border-radius:14px}
+.s-staff .rtk,.s-emp .rtk{border-radius:20px;padding:14px 16px}
+.s-staff .rtk b{font-size:22px}
+.hrin{border:1px solid #FECACA!important;background:linear-gradient(180deg,#FFF5F5,#fff 70px);border-radius:20px;box-shadow:0 12px 26px -20px rgba(185,28,28,.6)}
+.hrin h2{font-size:15.5px;color:#991B1B}
+.rqr{padding:12px 0;gap:12px}
+.rqi{width:40px;height:40px;border-radius:12px}
+.rqa{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:2px}
+.rqa .btn{height:40px!important;border-radius:12px;font-size:13.5px!important;font-weight:800;justify-content:center}
+.rqa .btn:only-child{grid-column:1/-1}
+.emg{gap:10px}
+.emc{border-radius:20px;padding:12px 14px;box-shadow:0 1px 2px rgba(17,24,39,.03),0 10px 22px -20px rgba(23,37,84,.45);transition:transform .15s,box-shadow .15s}
+.emc:active{transform:scale(.985)}
+.emc b{font-size:15.5px}
+.emc .emav{width:50px;height:50px;font-size:21px}
+.emst{border:0;margin-top:3px;padding:3px 9px;border-radius:99px;font-size:11.5px}
+.s-emp .emh{background:linear-gradient(135deg,#EFF6FF,#fff 65%);border-radius:22px;padding:16px}
+.s-emp .emh b{font-size:19px}
+.s-emp .kvs{border-radius:20px}
+.s-emp .kvs .kv{padding:10px 0}
+.s-emp .card{border-radius:20px}
+.etabs{border-radius:16px;padding:5px;background:#EEF2F7}
+.etabs button{height:42px;border-radius:12px;transition:background .2s,color .2s}
+.etabs i{top:-5px;left:-2px;border:2px solid #fff;min-width:18px;height:18px}
+.atr{flex-wrap:wrap;padding:11px 0;row-gap:6px}
+.atr .g1{flex:1 1 60%;min-width:0}
+.atr .atrh{font-size:14px;font-weight:800}
+.atr>.btn{margin-inline-start:auto}
+.mesal .kv,.s-emp .mesal .kv{padding:8px 0}
+.mesnet{background:#F0FDF4;border:0!important;border-radius:14px;padding:12px 14px!important;margin-top:8px}
 /* ===== موقع البصمة ===== */
 .geos{border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;background:#fff}
 .geok{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#ECFDF5;color:#047857}.geok .g1{display:flex;flex-direction:column;min-width:0}.geok b{font-size:13.5px}.geok small{font-size:12px;color:#065F46}.geok.no{background:#FFFBEB;color:#B45309}.geok.no small{color:#92400E}
@@ -2674,7 +2721,7 @@ function vSettings(){
   <div class="card stack"><h2>العملة والضريبة</h2>
   <label class="fld">العملة<select class="in" name="cur"><option value="SAR" ${c.cur==='SAR'?'selected':''}>ريال سعودي</option><option value="EGP" ${c.cur==='EGP'?'selected':''}>جنيه مصري</option></select></label>
   <label class="fld">نسبة ضريبة القيمة المضافة %<input class="in" name="rate" inputmode="decimal" value="${esc(c.rate)}"></label>
-  <label class="row" style="font-weight:600"><input type="checkbox" name="incl" ${c.incl?'checked':''} style="width:20px;height:20px">أسعار البيع شاملة الضريبة</label></div>
+  <label class="rtsw"><span class="g1"><b>أسعار البيع شاملة الضريبة</b><small>السعر المكتوب على المنتج يشمل الضريبة</small></span><input type="checkbox" name="incl" ${c.incl?'checked':''}><i></i></label></div>
   <div class="card stack"><h2>الإيصال والمخزون</h2><label class="fld">نص أسفل الإيصال<input class="in" name="footer" value="${esc(c.footer)}"></label><label class="fld">الحد الأدنى الافتراضي للمخزون<input class="in" name="minStockDef" inputmode="numeric" value="${esc(c.minStockDef)}"></label></div>
   <button class="btn p big" type="submit">${ic('check')}حفظ الإعدادات</button>
   <div class="sub">رمز QR في الإيصال مبني على صيغة المرحلة الأولى لهيئة الزكاة والضريبة والجمارك. الربط الكامل مع منصة فاتورة (المرحلة الثانية) غير مُنفَّذ بعد.</div>
