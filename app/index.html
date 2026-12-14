@@ -2360,7 +2360,8 @@ function mHrSet(){const c=hrcfg();return `${mHd('set','إعدادات الدوا
   <div class="geok">${ic('fp',18)}<span class="g1"><b>البصمة إجبارية لكل الموظفين</b><small>بصمة الإصبع، أو بصمة الوجه (Face ID) في الأجهزة التي لا تحتوي بصمة إصبع</small></span></div>
   <div class="geos"><b style="display:flex;align-items:center;gap:6px">${ic('pin',18)}موقع المطعم</b><div id="geoBox">${geoBoxHTML()}</div>
   <button type="button" class="btn" data-a="geoSet">${ic('pin',18)}${geoSite()?'إعادة تحديد الموقع (أنا داخل المطعم الآن)':'تحديد موقع المطعم (أنا داخل المطعم الآن)'}</button>
-  <label class="fld">نطاق المطعم المسموح (متر)<input class="in" name="radius" inputmode="numeric" value="${geoRad()}"></label>
+  <button type="button" class="btn" data-a="geoTest">${ic('check',18)}اختبار: هل أنا داخل النطاق الآن؟</button>
+  <label class="fld">نطاق المطعم المسموح (متر)<input class="in" name="radius" inputmode="numeric" value="${geoRad()}"><small class="sub" style="font-size:11.5px">ننصح بـ 100 متر داخل المباني. يضاف تلقائيًا هامش حسب دقة الجوال</small></label>
   <label class="rtsw"><span class="g1"><b>البصمة داخل المطعم فقط</b><small>لا يقبل الحضور أو الانصراف إلا من داخل النطاق المحدد</small></span><input type="checkbox" name="geoOn" ${c.geoOn&&geoSite()?'checked':''} ${geoSite()?'':'disabled'}><i></i></label></div>
   <button class="btn p big" type="submit">${ic('check',18)}حفظ</button></form>`}
 function mBill(){const b=st.modal.id?S.bills[st.modal.id]||{}:{};return `${mHd('rec',st.modal.id?'تعديل التزام':'التزام شهري جديد')}<form data-f="billSave" class="stack"><label class="fld">الاسم<input class="in" name="name" required maxlength="40" list="billN" value="${esc(b.name||'')}" placeholder="مثل: الإيجار"><datalist id="billN">${['الإيجار','الكهرباء','المياه','الإنترنت','الاشتراكات','التأمينات','أقساط'].map(x=>`<option value="${x}">`).join('')}</datalist></label>
@@ -4697,7 +4698,7 @@ Object.assign(F,{
   hrAdjSave:async fd=>{const k=st.modal.k,id=st.empId,u=S.users[id];if(!u)return;const a=r2(+String(normDig(fd.get('a')||'')).replace(/[^\d.]/g,'')||0);if(!(a>0)){toast('أدخل مبلغًا صحيحًا',1);return}
     await put('hr',uid(),{kind:k,uid:id,name:u.name,amount:a,text:String(fd.get('text')||'').trim(),month:st.emk||mkNow(),at:now(),by:(me()||{}).name||''});st.modal=null;render();toast(k==='bonus'?'تمت إضافة المكافأة':'تمت إضافة الخصم')},
   cmpReplySave:async fd=>{const x=S.hr[st.modal.id];if(!x)return;const reply=String(fd.get('reply')||'').trim();if(!reply)return;await put('hr',st.modal.id,{...x,reply,status:'closed',doneAt:now(),by:(me()||{}).name||''});st.modal=null;render();toast('تم إرسال الرد')},
-  hrSetSave:async fd=>{const o0=Object.assign({},S.meta.hrcfg||{}),gOn=!!fd.get('geoOn');if(gOn&&!(o0.geo&&isFinite(+o0.geo.lat))){toast('حدد موقع المطعم أولًا',1);return}await put('meta','hrcfg',{...o0,start:String(fd.get('start')||'09:00'),grace:Math.max(0,+normDig(fd.get('grace')||'0')||0),bio:true,geoOn:gOn,radius:Math.min(1000,Math.max(15,+normDig(fd.get('radius')||'50')||50))});st.modal=null;render();toast('تم حفظ الإعدادات')},
+  hrSetSave:async fd=>{const o0=Object.assign({},S.meta.hrcfg||{}),gOn=!!fd.get('geoOn');if(gOn&&!(o0.geo&&isFinite(+o0.geo.lat))){toast('حدد موقع المطعم أولًا',1);return}await put('meta','hrcfg',{...o0,start:String(fd.get('start')||'09:00'),grace:Math.max(0,+normDig(fd.get('grace')||'0')||0),bio:true,geoOn:gOn,radius:Math.min(1000,Math.max(15,+normDig(fd.get('radius')||'100')||100))});st.modal=null;render();toast('تم حفظ الإعدادات')},
   billSave:async fd=>{const id=st.modal.id,old=id?S.bills[id]:{};const name=String(fd.get('name')||'').trim(),amount=r2(+String(normDig(fd.get('amount')||'')).replace(/[^\d.]/g,'')||0),day=Math.min(28,Math.max(1,+normDig(fd.get('day')||'1')||1));
     if(!name||!(amount>0)){toast('اكتب الاسم والمبلغ',1);return}await put('bills',id||uid(),{...old,kind:'def',name,amount,day,active:id?!!fd.get('active'):true,at:old.at||now()});st.modal=null;render();toast('تم حفظ الالتزام')}
 });
@@ -4775,24 +4776,30 @@ setInterval(()=>{if(!document.hidden&&authed())ntfWatch()},60000);
 /* ---- بصمة الحضور داخل المطعم فقط (الموقع يحدده المدير) ---- */
 const geoSite=()=>{const g=hrcfg().geo;return g&&isFinite(+g.lat)&&isFinite(+g.lng)?g:null};
 const geoReq=()=>{const c=hrcfg();return !!(c.geoOn&&geoSite())};
-const geoRad=()=>Math.min(1000,Math.max(15,+hrcfg().radius||50));
+const geoRad=()=>Math.min(1000,Math.max(15,+hrcfg().radius||100));
 function geoDist(a,b){const R=6371000,t=x=>x*Math.PI/180,dA=t(b.lat-a.lat),dO=t(b.lng-a.lng);const h=Math.sin(dA/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dO/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
-function geoFix(ms,want){return new Promise((res,rej)=>{if(!navigator.geolocation||!window.isSecureContext)return rej({code:9});let best=null,last=null,done=false,w=null,tm=null;
-  const fin=()=>{if(done)return;done=true;try{if(w!=null)navigator.geolocation.clearWatch(w)}catch(e){}clearTimeout(tm);best?res(best):rej(last||{code:3})};
-  try{w=navigator.geolocation.watchPosition(p=>{const c={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||9999)};if(!best||c.acc<best.acc)best=c;if(best.acc<=want)fin()},e=>{last=e;if(e.code===1){best=null;fin()}},{enableHighAccuracy:true,maximumAge:0,timeout:ms})}catch(e){return rej({code:9})}
-  tm=setTimeout(fin,ms)})}
+function geoFix(ms,want,minN,minMs){minN=minN||3;minMs=minMs||5000;return new Promise((res,rej)=>{if(!navigator.geolocation||!window.isSecureContext)return rej({code:9});const L=[];let last=null,done=false,w=null,tm=null;const t0=Date.now();
+  const calc=()=>{if(!L.length)return null;const best=Math.min(...L.map(x=>x.acc)),lim=Math.max(best*2,best+10),U=L.filter(x=>x.acc<=lim);let sw=0,la=0,ln=0;U.forEach(x=>{const wt=1/Math.max(1,x.acc)**2;sw+=wt;la+=x.lat*wt;ln+=x.lng*wt});return{lat:la/sw,lng:ln/sw,acc:Math.round(best),n:U.length}};
+  let iv=null;const ok=()=>{const r=calc(),el=Date.now()-t0;return r&&r.acc<=want&&((L.length>=minN&&el>2500)||el>minMs)};
+  const fin=()=>{if(done)return;done=true;try{if(w!=null)navigator.geolocation.clearWatch(w)}catch(e){}clearTimeout(tm);clearInterval(iv);const r=calc();r?res(r):rej(last||{code:3})};
+  try{w=navigator.geolocation.watchPosition(p=>{L.push({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||9999});if(ok())fin()},e=>{last=e;if(e.code===1){L.length=0;fin()}},{enableHighAccuracy:true,maximumAge:0,timeout:ms})}catch(e){return rej({code:9})}
+  iv=setInterval(()=>{if(ok())fin()},500);tm=setTimeout(fin,ms)})}
 const geoErr=e=>e&&e.code===1?'اسمح بالوصول إلى الموقع من إعدادات المتصفح ثم حاول مرة أخرى':e&&e.code===9?'هذا الجهاز أو المتصفح لا يدعم تحديد الموقع':'تعذّر تحديد موقعك. شغّل الموقع (GPS) وحاول مرة أخرى';
-async function geoCheckIn(){const g=geoSite(),R=geoRad();toast('جاري التحقق من وجودك داخل المطعم…');
-  let p;try{p=await geoFix(15000,20)}catch(e){return{err:geoErr(e)}}
-  if(p.acc>Math.max(150,R*3))return{err:`دقة الموقع ضعيفة الآن (±${p.acc} م). شغّل الموقع الدقيق وحاول مرة أخرى`};
-  const d=Math.round(geoDist(g,p));if(d>R+Math.min(p.acc,25))return{err:`أنت خارج المطعم (على بعد ${d} م). تسجيل البصمة متاح داخل المطعم فقط`};
+const geoTol=(g,p)=>geoRad()+Math.min(+p.acc||0,40)+Math.min(+g.acc||0,30);
+async function geoCheckIn(){const g=geoSite();toast('جاري التحقق من وجودك داخل المطعم…');
+  let p;try{p=await geoFix(16000,15,3)}catch(e){return{err:geoErr(e)}}
+  if(p.acc>200)return{err:`إشارة الموقع ضعيفة الآن (±${p.acc} م). شغّل الموقع الدقيق وحاول مرة أخرى`};
+  const d=Math.round(geoDist(g,p)),tol=Math.round(geoTol(g,p));if(d>tol)return{err:`لم نتمكن من تأكيد وجودك داخل المطعم (المسافة ${d} م، المسموح ${tol} م). اقترب من وسط المطعم وحاول مرة أخرى`};
   return{loc:{lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6),acc:p.acc,dist:d}}}
 function geoBoxHTML(){const g=geoSite(),c=hrcfg();return g?`<div class="geok">${ic('pin',18)}<span class="g1"><b>تم تحديد موقع المطعم</b><small>الدقة ±${+g.acc||0} م • ${g.at?fdt(g.at):''}${+g.acc>40?' • <span style="color:#B45309">يفضل إعادة التحديد لدقة أعلى</span>':''}</small></span><a class="chip" href="https://maps.google.com/?q=${+g.lat},${+g.lng}" target="_blank" rel="noopener">الخريطة</a></div>`:`<div class="geok no">${ic('alert',18)}<span class="g1"><b>لم يُحدد موقع المطعم بعد</b><small>قف داخل المطعم واضغط الزر بالأسفل</small></span></div>`}
 Object.assign(A,{
-  geoSet:async(d,el)=>{if(!isAdmin()||st._geo)return;st._geo=1;const t=el.innerHTML;el.disabled=true;el.innerHTML=ic('pin',18)+'جاري تحديد الموقع بدقة…';
-    try{const p=await geoFix(25000,12);const c=Object.assign({},S.meta.hrcfg||{});c.geo={lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6),acc:p.acc,at:now()};await put('meta','hrcfg',c);
+  geoSet:async(d,el)=>{if(!isAdmin()||st._geo)return;const mob=isIOSd()||/Android|Mobile/i.test(navigator.userAgent);if(!mob&&!confirm('للحصول على موقع دقيق حدّد الموقع من جوال (فيه GPS) وأنت في وسط المطعم، وليس من الكمبيوتر. المتابعة من هذا الجهاز؟'))return;st._geo=1;const t=el.innerHTML;el.disabled=true;el.innerHTML=ic('pin',18)+'جاري القياس بدقة (حتى 30 ثانية)…';
+    try{const p=await geoFix(25000,10,6,10000);const c=Object.assign({},S.meta.hrcfg||{});c.geo={lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6),acc:p.acc,n:p.n,at:now()};await put('meta','hrcfg',c);
       const b=document.getElementById('geoBox');if(b)b.innerHTML=geoBoxHTML();const on=document.querySelector('[name="geoOn"]');if(on){on.disabled=false}
-      toast(p.acc>40?`تم حفظ الموقع بدقة ±${p.acc} م. للحصول على دقة أعلى أعد المحاولة قرب الباب أو النافذة`:`تم حفظ موقع المطعم بدقة ±${p.acc} م`,p.acc>40)}
+      toast(p.acc>25?`تم الحفظ بدقة ±${p.acc} م. الدقة ضعيفة، أعد التحديد من جوال قرب وسط المطعم`:`تم حفظ موقع المطعم بدقة ±${p.acc} م`,p.acc>25)}
+    catch(e){toast(geoErr(e),1)}finally{st._geo=0;el.disabled=false;el.innerHTML=t}},
+  geoTest:async(d,el)=>{const g=geoSite();if(!g){toast('حدد موقع المطعم أولًا',1);return}if(st._geo)return;st._geo=1;const t=el.innerHTML;el.disabled=true;el.innerHTML=ic('pin',18)+'جاري القياس…';
+    try{const p=await geoFix(16000,15,3),dd=Math.round(geoDist(g,p)),tol=Math.round(geoTol(g,p));toast(dd<=tol?`أنت داخل النطاق ✓ المسافة ${dd} م من ${tol} م المسموح`:`خارج النطاق: المسافة ${dd} م والمسموح ${tol} م. زد النطاق أو أعد تحديد الموقع`,dd>tol)}
     catch(e){toast(geoErr(e),1)}finally{st._geo=0;el.disabled=false;el.innerHTML=t}}
 });
 
