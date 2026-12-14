@@ -1885,6 +1885,18 @@ body.lvmode{background:#fff}
 .wpi:has(input:checked){border-color:#DC2626;background:#FEF2F2}.wpi:has(input:checked) .wpic{background:#FEE2E2;color:#B91C1C}.wpi:has(input:checked) .wpck{background:#DC2626;border-color:#DC2626;color:#fff}
 .wpi.z{opacity:.5;cursor:default}
 .wpprog{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 0;text-align:center}.wpbar{width:100%;height:12px;border-radius:99px;background:#F1F5F9;overflow:hidden}.wpbar i{display:block;height:100%;background:linear-gradient(90deg,#F87171,#DC2626);border-radius:99px;transition:width .3s}.wpprog small{color:var(--mut)}
+
+/* ===== أقسام الشريط الجانبي (اللاب توب فقط) ===== */
+.nsx{display:none}
+@media (min-width:1024px){
+  .nav>div{overflow-y:auto;scrollbar-width:thin}
+  .nsx{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  .nsxh{font-size:12px;font-weight:800;color:#94A3B8;padding:2px 12px 6px}
+  .nav .nsx button{height:40px;font-size:14px;font-weight:600;gap:10px;color:#475569}
+  .nav .nsx .nico{width:30px;height:30px}
+  .nav .nsx button.son{background:#EFF6FF;color:var(--navy);font-weight:800}
+}
+@media (min-width:1024px) and (max-height:740px){.nav .nsx button{height:36px;font-size:13.5px}}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
 
@@ -2042,7 +2054,11 @@ function renderNav(){
   const btns=it.map(([v,t,i])=>`<button data-a="go" data-v="${v}" class="${st.view===v?'on':''}" ${st.view===v?'aria-current="page"':''} aria-label="${t}${label[v]||''}"><span class="nico">${ic(i,22)}${badge[v]||''}</span><span>${t}</span></button>`);
   const qo=st.modal&&st.modal.type==='quick';btns.splice(Math.ceil(btns.length/2),0,`<button class="fab${qo?' open':''}" data-a="quick" aria-label="وصول سريع" aria-expanded="${qo}" aria-haspopup="dialog"><span class="fabc">${ic('plus',28)}</span><span>سريع</span></button>`);
   if(!renderNav.hp){renderNav.hp=1;$('#nav').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('on'))try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},{passive:true})}
-  const prevX=renderNav.x;$('#nav').innerHTML=btns.join('')+'<i class="nind" aria-hidden="true"></i>';
+  const adm=isAdmin(),sx=[['shift','clock','الوردية'],['invoices','rec','الفواتير'],['returns','undo','المرتجعات'],['purchases','bag','المشتريات'],['expenses','wallet','المصروفات'],['customers','users','العملاء'],['safe','lock','الخزينة',1],['staff','fp','الموظفين',1],['bills','rec','الالتزامات',1],['month','chart','صافي الشهر',1],['settings','set','الإعدادات',1]].filter(x=>!x[3]||adm);
+  const hp=mode==='loading'?0:(adm?hrPending().length:0);
+  const sec=`<div class="nsx" role="group" aria-label="أقسام سريعة"><span class="nsxh">أقسام</span>${sx.map(([k,i,t])=>{const on=st.view==='more'&&(st.sub===k||(k==='staff'&&st.sub==='emp'));return `<button data-a="go" data-v="more" data-s="${k}" class="${on?'son':''}" ${on?'aria-current="page"':''}><span class="nico">${ic(i,18)}${k==='staff'&&hp?`<span class="nb" style="background:#EF4444" aria-hidden="true">${hp}</span>`:''}</span><span>${t}</span></button>`}).join('')}</div>`;
+  const secOn=WIDE()&&sec.includes('class="son"');const btns2=secOn?btns.map(b=>b.includes('data-v="more"')?b.replace('class="on"','class=""').replace('aria-current="page"',''):b):btns;
+  const prevX=renderNav.x;$('#nav').innerHTML=btns2.join('')+sec+'<i class="nind" aria-hidden="true"></i>';
   requestAnimationFrame(()=>{const n=$('#nav'),ind=n&&n.querySelector('.nind'),on=n&&n.querySelector('button.on .nico');if(!ind)return;if(!on){ind.style.opacity='0';return}
     const r=on.getBoundingClientRect(),pr=ind.offsetParent?ind.offsetParent.getBoundingClientRect():{left:0,top:0};const bw=on.parentElement.getBoundingClientRect().width;ind.style.width=Math.max(36,Math.min(56,bw-10))+'px';const x=r.left-pr.left+r.width/2,y=r.top-pr.top+r.height/2;
     if(prevX!=null&&prevX!==x){ind.style.transition='none';ind.style.transform=`translate(${prevX}px,${y}px) translate(-50%,-50%)`;void ind.offsetWidth;ind.style.transition=''}
