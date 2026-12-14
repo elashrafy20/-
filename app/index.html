@@ -1521,6 +1521,23 @@ textarea.in.flash{animation:aFlash .9s ease}@keyframes aFlash{0%{background:#ECF
 .lpc h1{font-size:22px}.lpc p{color:#475569;max-width:320px;line-height:1.8}
 .lpmap{height:52vh;min-height:300px;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
 .lpb{display:flex;flex-direction:column;gap:10px}.lpgps{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}.lpst{text-align:center;font-size:13px;font-weight:700;color:#475569;line-height:1.7}
+
+.prtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#EEF2F7;margin-bottom:12px}
+.prtabs button{border:0;background:transparent;border-radius:11px;min-height:44px;font:inherit;font-weight:800;font-size:13.5px;color:#475569;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.prtabs button.on{background:#fff;color:var(--navy);box-shadow:0 2px 8px -3px rgba(17,24,39,.25)}
+.prtabs em{font-style:normal;font-size:10.5px;padding:1px 7px;border-radius:999px;background:#ECFDF5;color:#047857}
+.prhero{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:linear-gradient(150deg,#1E3A8A,#172554);color:#fff;margin-bottom:12px}
+.prhero b{display:block;font-size:15px}.prhero span{display:block;font-size:12.5px;color:#CBD5E1;line-height:1.8;margin-top:2px}
+.prhi{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:none}
+.prsteps{margin-bottom:12px}
+.prstep{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}.prstep:last-child{border-bottom:0}
+.prstep .prnum{width:28px;line-height:1;height:28px;border-radius:50%;background:var(--blue);color:#fff!important;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.prstep b{display:block;font-size:14px;margin-bottom:2px}.prstep .g1>span{display:block;font-size:12.5px;color:#475569;line-height:1.8}
+.prcmd{display:flex;gap:6px;align-items:center;margin:6px 0;padding:6px 6px 6px 10px;border-radius:12px;background:#0F172A;color:#E2E8F0}
+.prcmd code{flex:1;min-width:0;font-size:11.5px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-family:ui-monospace,Consolas,monospace}
+.prcmd .chip{flex:none;background:#1E293B;color:#fff;border-color:#334155}
+.prwarn{display:block!important;margin-top:6px;padding:8px 10px;border-radius:10px;background:#FFFBEB;color:#92400E!important}
+.prwarn code{background:#FEF3C7;padding:0 4px;border-radius:4px;unicode-bidi:isolate;white-space:nowrap}.prwarn .i{vertical-align:-3px;margin-inline-end:4px}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
 
@@ -3921,7 +3938,7 @@ Object.assign(A,{
 /* ---------- الطباعة المباشرة على الطابعات الحرارية (QZ Tray) ---------- */
 const prnCfg=()=>{try{return Object.assign({on:false,rc:'',kt:'',w:80,ktAuto:true},JSON.parse(localStorage.getItem('pos_prn')||'{}'))}catch(e){return {on:false,rc:'',kt:'',w:80,ktAuto:true}}};
 const prnSet=o=>{try{localStorage.setItem('pos_prn',JSON.stringify(Object.assign(prnCfg(),o)))}catch(e){}};
-const prnRoute=k=>{const c=prnCfg();return !!(c.on&&c[k])};
+let prnSkip=0;const prnRoute=k=>{if(prnSkip)return false;const c=prnCfg();return !!(c.on&&c[k])};const prnBypass=f=>{prnSkip=1;try{f()}finally{prnSkip=0}};
 let qzList=null;const AGENT='http://127.0.0.1:17777';
 async function agentStatus(){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),2500);try{const r=await fetch(AGENT+'/status',{signal:ac.signal,cache:'no-store'});const j=await r.json();if(!j||!j.ok)throw new Error('AGENT');return j}catch(e){throw new Error('AGENT')}finally{clearTimeout(t)}}
 function qzErr(e){const m=String(e&&e.message||e||'');return m==='AGENT'?'برنامج «طباعة الكاشير» غير شغّال على هذا الجهاز':/not found/i.test(m)?'الطابعة غير موجودة، اخترها من إعدادات الطابعات':'تعذّرت الطباعة: '+m.slice(0,80)}
@@ -3961,10 +3978,10 @@ async function cvTicket(t,W){await cvFonts();const c=cfg(),D=cvDoc(W);
   D.hr();D.text(`${(t.lines||[]).reduce((a,l)=>a+(+l.q||0),0)} قطعة${t.by?' • الكاشير: '+t.by:''}`,16,600,'center');return D.done()}
 async function qzSend(printer,b64,W,mm,name){let r;try{r=await fetch(`${AGENT}/print?printer=${encodeURIComponent(printer)}&mm=${mm}&name=${encodeURIComponent(name||'POS')}`,{method:'POST',headers:{'Content-Type':'text/plain'},body:b64})}catch(e){throw new Error('AGENT')}
   const j=await r.json().catch(()=>({ok:false,err:'bad response'}));if(!j.ok)throw new Error(j.err||'print failed')}
-async function qzPrintReceipt(id){const s=S.sales[id];if(!s)return;const c=prnCfg(),W=c.w==58?384:576;try{const b=await cvReceipt(s,W);await qzSend(c.rc,b,W,c.w==58?58:80,'فاتورة '+s.no);toast('تمت طباعة الفاتورة')}catch(e){toast(qzErr(e),1)}}
-async function qzPrintTicket(id){const t=S.kitchen&&S.kitchen[id];if(!t)return;const c=prnCfg(),W=c.w==58?384:576;try{const b=await cvTicket(t,W);await qzSend(c.kt,b,W,c.w==58?58:80,'مطبخ '+t.no);toast('أُرسلت تذكرة المطبخ للطابعة')}catch(e){toast(qzErr(e),1)}}
-function mPrn(){const c=prnCfg(),L=qzList,opt=(v)=>`<option value="">— بدون (نافذة الطباعة العادية) —</option>${(L||[]).map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}${v&&L&&!L.includes(v)?`<option selected>${esc(v)}</option>`:''}`;
-  return `${mHd('print','الطابعات الحرارية')}<form data-f="prnSave" class="stack">
+async function qzPrintReceipt(id){const s=S.sales[id];if(!s)return;const c=prnCfg(),W=c.w==58?384:576;try{const b=await cvReceipt(s,W);await qzSend(c.rc,b,W,c.w==58?58:80,'فاتورة '+s.no);toast('تمت طباعة الفاتورة')}catch(e){toast(qzErr(e)+' — تمت الطباعة بالطريقة العادية',1);prnBypass(()=>A.printRc())}}
+async function qzPrintTicket(id){const t=S.kitchen&&S.kitchen[id];if(!t)return;const c=prnCfg(),W=c.w==58?384:576;try{const b=await cvTicket(t,W);await qzSend(c.kt,b,W,c.w==58?58:80,'مطبخ '+t.no);toast('أُرسلت تذكرة المطبخ للطابعة')}catch(e){toast(qzErr(e)+' — تمت الطباعة بالطريقة العادية',1);prnBypass(()=>kPrintTicket(id))}}
+function mPrnAgent(){const c=prnCfg(),L=qzList,opt=(v)=>`<option value="">— بدون (نافذة الطباعة العادية) —</option>${(L||[]).map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}${v&&L&&!L.includes(v)?`<option selected>${esc(v)}</option>`:''}`;
+  return `<form data-f="prnSave" class="stack">
   <div class="banner" style="background:#EFF6FF;color:#1E3A8A;align-items:flex-start">${ic('alert',18)}<span>للطباعة المباشرة بدون نافذة على طابعتين (USB و Wi‑Fi): حمّل برنامج <b>طباعة الكاشير</b> وشغّله مرة واحدة على جهاز الويندوز، ثم اضغط «بحث عن الطابعات». يعمل تلقائيًا بعدها مع كل تشغيل للجهاز.</span></div>
   <div class="card stack" style="gap:12px"><label class="row sp" style="font-weight:700"><span><b>تفعيل الطباعة المباشرة</b><div class="sub" style="font-weight:500">بدون نافذة الطباعة، وكل مستند يذهب لطابعته.</div></span><input type="checkbox" name="on" ${c.on?'checked':''} style="width:24px;height:24px;flex:none"></label>
   <button type="button" class="btn" data-a="prnFind">${ic('search',18)}${L?`تحديث قائمة الطابعات (${L.length})`:'بحث عن الطابعات'}</button>
@@ -4117,6 +4134,36 @@ async function locPage(){const tok=(location.hash.match(/^#loc=([a-z0-9]+)/)||[]
   document.getElementById('lpGps').onclick=()=>{if(!navigator.geolocation){stEl.textContent='جهازك لا يدعم تحديد الموقع';return}stEl.textContent='جاري تحديد موقعك…';navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};acc=p.coords.accuracy;okB.disabled=false;stEl.textContent=`تم تحديد موقعك بدقة ${Math.round(acc)} م ✓ يمكنك تحريك الخريطة للضبط`;if(map){map._user=0;map.setView([pos.lat,pos.lng],18)}},err=>{stEl.textContent=err.code===1?'لم تسمح بالوصول للموقع. حرّك الخريطة يدويًا لوضع الدبوس على بيتك.':'تعذّر تحديد الموقع، حرّك الخريطة يدويًا.'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
   okB.onclick=async()=>{if(!pos)return;okB.disabled=true;okB.textContent='جاري الإرسال…';try{const r=await cli.mutation(A2.locSet,{tok,lat:+pos.lat,lng:+pos.lng,acc:acc?Math.round(acc):0});
     shell(`<div class="lpc"><div class="lpi okk">${ic('check',34)}</div><h1>تم استلام موقعك</h1><p>شكرًا لك! سيصلك طلب #${esc(r.no)} من ${esc(info.store)} قريبًا 🛵</p></div>`)}catch(e){okB.disabled=false;okB.innerHTML=`${ic('check',20)}تأكيد الموقع وإرساله`;stEl.textContent='تعذّر الإرسال، حاول مرة أخرى'}}}
+
+/* ---------- إعداد الطباعة: بدون برامج (Chrome) أو ببرنامج الطباعة ---------- */
+const APPURL=()=>/claude/.test(location.host)||location.protocol!=='https:'?'https://kashier-tau.vercel.app':location.origin;
+const kioskArgs=k=>`--kiosk-printing --user-data-dir=C:\\Kashier\\${k} --app=${APPURL()}`;
+function mPrn(){const t=st.prnTab||'chrome',ka=kAuto(),kc=kcfg();
+  const tabs=`<div class="prtabs" role="tablist"><button type="button" role="tab" class="${t==='chrome'?'on':''}" aria-selected="${t==='chrome'}" data-a="prnTab" data-t="chrome">${ic('check',16)}بدون أي برنامج<em>موصى بها</em></button><button type="button" role="tab" class="${t==='agent'?'on':''}" aria-selected="${t==='agent'}" data-a="prnTab" data-t="agent">${ic('dl',16)}برنامج الطباعة</button></div>`;
+  if(t==='agent')return `${mHd('print','الطابعات الحرارية')}${tabs}<div class="banner lo" style="margin-bottom:10px">${ic('alert',18)}<span>إذا ظهرت رسالة «Smart App Control» ومنعت البرنامج، استخدم طريقة «بدون أي برنامج» فهي تعمل على كل الأجهزة.</span></div>${mPrnAgent()}`;
+  const step=(n,title,body)=>`<div class="prstep"><span class="prnum">${n}</span><div class="g1"><b>${title}</b>${body}</div></div>`;
+  const cmd=(k,label)=>`<div class="prcmd"><code dir="ltr">${esc(kioskArgs(k))}</code><button type="button" class="chip" data-a="prnCopy" data-k="${k}">${ic('copy',14)}نسخ</button></div>`;
+  return `${mHd('print','الطابعات الحرارية')}${tabs}
+  <div class="prhero"><div class="prhi">${ic('print',26)}</div><div><b>طباعة فورية على طابعتين بدون أي تثبيت</b><span>نستخدم ميزة الطباعة الصامتة الموجودة في Google Chrome: نافذة للكاشير تطبع الفواتير على طابعته، ونافذة للمطبخ تطبع تذاكر الطلبات على طابعة الواي فاي تلقائيًا.</span></div></div>
+  <div class="card stack prsteps" style="gap:4px">
+  ${step(1,'اجعل طابعة الكاشير هي الطابعة الافتراضية','<span>من إعدادات الويندوز ← الطابعات والماسحات ← اختر طابعة الكاشير ← «تعيين كافتراضي».</span>')}
+  ${step(2,'اختصار نافذة الكاشير','<span>انسخ الأمر، ثم اضغط بالزر الأيمن على اختصار Chrome في سطح المكتب ← نسخ ولصق ← خصائص ← في خانة «الهدف» ضع مسافة بعد chrome.exe" والصق. سمِّ الاختصار «الكاشير».</span>'+cmd('cashier'))}
+  ${step(3,'اختصار نافذة المطبخ (طابعة الواي فاي)','<span>كرر نفس الخطوة باختصار ثانٍ باسم «المطبخ» بهذا الأمر:</span>'+cmd('kitchen')+'<span class="prwarn">'+ic('alert',14)+'أول مرة فقط: احذف كلمة <code dir="ltr">--kiosk-printing</code> من اختصار المطبخ، افتحه واضغط «تجربة طابعة المطبخ» واختر طابعة الواي فاي ثم «طباعة»، أغلق النافذة وأرجع الكلمة. سيتذكر Chrome الطابعة دائمًا.</span>')}
+  ${step(4,'شغّل النافذتين','<span>في نافذة «المطبخ» ادخل بمستخدم المطبخ وفعّل زر الطباعة التلقائية 🖨 أعلى الشاشة. اترك النافذة مفتوحة (يمكن تصغيرها). في نافذة «الكاشير» فعّل «طباعة الإيصال تلقائيًا» في شاشة الفاتورة.</span>')}
+  </div>
+  <div class="card stack" style="gap:10px"><b style="font-size:14px">${ic('check',16)} هذه النافذة</b>
+  <label class="row sp" style="font-weight:700"><span>طباعة تذاكر المطبخ الجديدة تلقائيًا من هذه النافذة<div class="sub" style="font-weight:500">فعّله في نافذة المطبخ فقط.</div></span><input type="checkbox" data-a="prnKAuto" ${ka?'checked':''} style="width:24px;height:24px;flex:none"></label>
+  ${kc.printPos?`<div class="banner lo" style="padding:8px 10px">${ic('alert',16)}<span>خيار «طباعة تذكرة المطبخ مع الفاتورة» مفعّل في إعدادات المطبخ، وسيطبع التذكرة على طابعة الكاشير. أوقفه عند استخدام نافذة مطبخ منفصلة.</span></div>`:''}
+  <div class="grid2"><button type="button" class="btn" data-a="prnWinTest" data-k="rc">${ic('print',18)}تجربة طابعة الفواتير</button><button type="button" class="btn" data-a="prnWinTest" data-k="kt">${ic('flame',18)}تجربة طابعة المطبخ</button></div></div>`}
+function prnWinTest(k){const c=cfg();let box=document.getElementById('kPrintBox');if(!box){box=document.createElement('div');box.id='kPrintBox';document.body.appendChild(box)}
+  box.innerHTML=`<div class="kp"><div class="kpc">${esc(c.name||'نظام الكاشير')}</div><div class="kph">${k==='rc'?'تجربة طابعة الفواتير':'تجربة طابعة المطبخ'}</div><div class="kpn">✓</div><div class="kpt">الطباعة تعمل بنجاح</div><div class="kpm"><span>${fdt(now())}</span></div><hr><div class="kpf">نظام الكاشير</div></div>`;
+  const cl=()=>document.body.classList.remove('print-kt');document.body.classList.add('print-kt');window.addEventListener('afterprint',cl,{once:true});try{window.print()}catch(e){}setTimeout(cl,1500)}
+Object.assign(A,{
+  prnTab:d=>{st.prnTab=d.t;renderModal()},
+  prnCopy:async d=>{const t=kioskArgs(d.k);try{await navigator.clipboard.writeText(t);toast('تم نسخ الأمر')}catch(e){prompt('انسخ الأمر:',t)}},
+  prnKAuto:(d,el)=>{try{localStorage.setItem('pos_kauto',el.checked?'1':'0')}catch(e){}toast(el.checked?'ستُطبع تذاكر المطبخ الجديدة تلقائيًا من هذه النافذة':'أُوقفت الطباعة التلقائية في هذه النافذة')},
+  prnWinTest:d=>prnBypass(()=>prnWinTest(d.k))
+});
 
 init();
 }
