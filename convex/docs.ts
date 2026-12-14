@@ -102,3 +102,38 @@ export const importMany = mutation({
     return items.length;
   },
 });
+
+/** صفحة العميل: معلومات مختصرة عن الطلب عبر رمز الرابط (بدون رمز المتجر) */
+async function findOrder(ctx: QueryCtx, tok: string) {
+  if (!/^[a-z0-9]{12,40}$/.test(tok)) return null;
+  const rows = await ctx.db.query("docs").withIndex("by_col", (q) => q.eq("col", "orders")).collect();
+  for (const r of rows) {
+    try { const d = JSON.parse(r.data); if (d && d.locTok === tok) return { row: r, d }; } catch { /* تجاهل */ }
+  }
+  return null;
+}
+export const locInfo = query({
+  args: { tok: v.string() },
+  returns: v.union(v.null(), v.object({ no: v.string(), name: v.string(), store: v.string(), closed: v.boolean(), has: v.boolean(),
+    loc: v.union(v.null(), v.object({ lat: v.number(), lng: v.number(), acc: v.union(v.null(), v.number()) })) })),
+  handler: async (ctx, { tok }) => {
+    const f = await findOrder(ctx, tok); if (!f) return null;
+    const st = await ctx.db.query("docs").withIndex("by_col_and_key", (q) => q.eq("col", "meta").eq("key", "settings")).unique();
+    let store = ""; try { store = st ? String(JSON.parse(st.data).name || "") : ""; } catch { store = ""; }
+    const d = f.d, first = String(d.name || "").trim().split(/\s+/)[0] || "";
+    const l = d.loc && d.loc.by === "customer" ? { lat: +d.loc.lat, lng: +d.loc.lng, acc: d.loc.acc == null ? null : +d.loc.acc } : null;
+    return { no: String(d.no || ""), name: first, store, closed: ["done", "cancel", "delivered"].includes(d.status), has: !!l, loc: l };
+  },
+});
+export const locSet = mutation({
+  args: { tok: v.string(), lat: v.number(), lng: v.number(), acc: v.number() },
+  returns: v.object({ ok: v.boolean(), no: v.string() }),
+  handler: async (ctx, { tok, lat, lng, acc }) => {
+    if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180) || acc < 0 || acc > 100000) throw new ConvexError("BAD_LOC");
+    const f = await findOrder(ctx, tok); if (!f) throw new ConvexError("NOT_FOUND");
+    if (["done", "cancel", "delivered"].includes(f.d.status)) throw new ConvexError("CLOSED");
+    const d = { ...f.d, loc: { lat: +lat.toFixed(6), lng: +lng.toFixed(6), acc: acc ? Math.round(acc) : null, by: "customer", at: new Date().toISOString() } };
+    await ctx.db.replace(f.row._id, { col: "orders", key: f.row.key, data: JSON.stringify(d) });
+    return { ok: true, no: String(d.no || "") };
+  },
+});
