@@ -2647,7 +2647,7 @@ function vReports(){
   const margin=r.net>0?Math.round(r.profit/r.net*100):0;
   const rLbl=R.find(x=>x[0]===st.rr)?.[1]||'';
   const pSum=r2(purs().filter(p=>inRange(p.at,st.rr,st.from,st.to)).reduce((a,p)=>a+(+p.total||0),0));
-  return `${head('التقارير والتحليلات',`${rLbl}${st.rr==='custom'&&(st.from||st.to)?` • ${st.from||'…'} ← ${st.to||'…'}`:''}`,`<div class="r-act"><button class="btn" data-a="exportReport">${ic('dl',18)}تصدير CSV</button><button class="btn" data-a="printReport">${ic('print',18)}طباعة</button><button class="btn p" data-a="copyReport">${ic('copy',18)}نسخ</button></div>`)}
+  return `${head('التقارير والتحليلات',`${rLbl}${st.rr==='custom'&&(st.from||st.to)?` • ${st.from||'…'} ← ${st.to||'…'}`:''}`,`<div class="r-act"><button class="btn" data-a="drOpen">${ic('rec',18)}تقرير الأمس</button><button class="btn" data-a="exportReport">${ic('dl',18)}تصدير CSV</button><button class="btn" data-a="printReport">${ic('print',18)}طباعة</button><button class="btn p" data-a="copyReport">${ic('copy',18)}نسخ</button></div>`)}
   <div class="stack rwrap" data-t="${st.rtab||'ov'}">
   <div class="rtabs" role="tablist" aria-label="أقسام التقارير">${[['ov','نظرة عامة','chart'],['pay','الدفع','wallet'],['items','الأصناف','box'],['inv','الفواتير','rec']].map(([k,l,i])=>`<button role="tab" aria-selected="${(st.rtab||'ov')===k}" class="${(st.rtab||'ov')===k?'on':''}" data-a="rtab" data-t="${k}">${ic(i,16)}${l}</button>`).join('')}</div>
   <div class="rbar">
@@ -2981,7 +2981,7 @@ function renderModal(){
   const m=st.modal;const fb=document.querySelector('.nav .fab');if(fb){const o=!!(m&&m.type==='quick');fb.classList.toggle('open',o);fb.setAttribute('aria-expanded',o)}
   if(!m){$('#modal').innerHTML='';st._mt=null;if(st._stash){Object.assign(st,st._stash);st._stash=null;if(st.view==='sale')render()}return}
   const key=m.type+'|'+(m.id||'');const fresh=st._mt!==key;st._mt=key;
-  const B={rot:mRot,wipe:mWipe,cpq:mCpq,ntf:mNtf,psrc:mPsrc,hrreq:mHrReq,hradj:mHrAdj,cmpr:mCmpReply,hrset:mHrSet,bill:mBill,cp:mCp,safe:mSafe,retd:mRetView,qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,prn:mPrn,dlv:mDlv,dlvok:mDlvOk,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
+  const B={drep:mDrep,rot:mRot,wipe:mWipe,cpq:mCpq,ntf:mNtf,psrc:mPsrc,hrreq:mHrReq,hradj:mHrAdj,cmpr:mCmpReply,hrset:mHrSet,bill:mBill,cp:mCp,safe:mSafe,retd:mRetView,qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,prn:mPrn,dlv:mDlv,dlvok:mDlvOk,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
   const LG=new Set(['dlv','product','coupon','catEdit','featPick','bulk','menuItem','order','drv','ret','quick','purchase','purView','mprod','basket']);
   $('#modal').innerHTML=`<div class="ov${fresh?' anim':''}" data-a="ovClose"><div class="md${m.type==='cart'||m.type==='basket'?' full':''}${m.type==='quick'?' qmd':''}${m.type==='pay'?' paymd':''}${LG.has(m.type)?' md-lg':''}" role="dialog" aria-modal="true">${B()}</div></div>`;
   if(fresh&&WIDE()&&['product','customer','user','coupon','catEdit','adjust'].includes(m.type)){setTimeout(()=>{const inp=document.querySelector('.md form input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio])');if(inp)inp.focus()},30)}
@@ -5093,6 +5093,59 @@ Object.assign(F,{
 });
 
 /* ===================== مركز الإشعارات + التنبيه وسط الشاشة + بصمة داخل المطعم ===================== */
+/* ---------- التقرير اليومي للمالك ---------- */
+const drDay=off=>{const d=new Date();d.setDate(d.getDate()-(off==null?1:off));return dayKey(d)};
+const drShift=(k,n)=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return dayKey(d)};
+const drLbl=k=>new Date(k+'T12:00:00').toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+function drData(k){
+  const r=stats('custom',k,k),p=stats('custom',drShift(k,-1),drShift(k,-1));
+  const chg=p.net>0?Math.round((r.net-p.net)/p.net*100):null;
+  const top=Object.entries(r.top).sort((a,b)=>b[1].a-a[1].a).slice(0,5);
+  const staff=reportBreakdowns(r).staff;
+  const shifts=Object.values(S.shifts||{}).filter(x=>x.closedAt&&dayKey(x.closedAt)===k).sort((a,b)=>a.closedAt.localeCompare(b.closedAt));
+  const users=emps().filter(u=>u.role!=='admin'),att=attL().filter(a=>a.day===k),attOn=attL().length>0;
+  const present=users.filter(u=>att.some(a=>a.uid===u.id)).map(u=>({u,late:Math.max(0,...att.filter(a=>a.uid===u.id).map(lateMin))}));
+  const pid=new Set(present.map(x=>x.u.id));
+  const leave=users.filter(u=>!pid.has(u.id)&&onLeave(u.id,k));const lid=new Set(leave.map(u=>u.id));
+  const absent=attOn?users.filter(u=>!pid.has(u.id)&&!lid.has(u.id)):[];
+  const outS=prods().filter(x=>x.track!==false&&(+x.stock||0)<=0),low=prods().filter(x=>x.track!==false&&(+x.stock||0)>0&&(+x.stock||0)<=(+x.min||0));
+  return{k,r,p,chg,top,staff,shifts,present,leave,absent,attOn,outS,low,hrp:hrPending().length,bills:billDue(),open:activeOrders().filter(o=>['new','prep','ready'].includes(o.status)).length};
+}
+function drShort(k){const D=drData(k);return `صافي المبيعات ${fmt(D.r.net)} • ${D.r.count} فاتورة${D.chg!=null?` • ${D.chg>=0?'+':''}${D.chg}% عن اليوم السابق`:''}`}
+function drText(k){const D=drData(k),r=D.r,c=cfg(),cur=c.cur==='EGP'?'جنيه':'ريال',f=n=>`${fmt(n)} ${cur}`;
+  const L=[`تقرير ${drLbl(k)}${c.name?' — '+c.name:''}`,'',`صافي المبيعات: ${f(r.net)} (${r.count} فاتورة)${D.chg!=null?` ${D.chg>=0?'+':''}${D.chg}% عن اليوم السابق`:''}`,`المرتجعات: ${f(r.refund)} • المصروفات: ${f(r.expense)}`,`الربح التقديري: ${f(r.profit)}`];
+  const pm=Object.entries(r.pay).filter(([,a])=>a);if(pm.length)L.push('','طرق الدفع:',...pm.map(([m,a])=>`- ${(PM[m]||[m])[0]}: ${f(a)}`));
+  if(D.top.length)L.push('','الأكثر مبيعًا:',...D.top.map(([n,v])=>`- ${n}: ${v.q} قطعة، ${f(v.a)}`));
+  if(D.shifts.length)L.push('','الورديات:',...D.shifts.map(x=>`- ${x.who||'وردية'}: فرق الصندوق ${f(x.diff||0)}`));
+  if(D.attOn)L.push('','الموظفون:',`- حاضر: ${D.present.length}${D.present.some(x=>x.late)?` (متأخر ${D.present.filter(x=>x.late).length})`:''}`,...(D.absent.length?[`- غائب: ${D.absent.map(u=>u.name).join('، ')}`]:[]),...(D.leave.length?[`- إجازة: ${D.leave.map(u=>u.name).join('، ')}`]:[]));
+  if(D.outS.length||D.low.length)L.push('','المخزون:',...(D.outS.length?[`- نفد: ${D.outS.slice(0,8).map(x=>x.name).join('، ')}`]:[]),...(D.low.length?[`- منخفض: ${D.low.slice(0,8).map(x=>x.name).join('، ')}`]:[]));
+  const pend=[D.hrp?`${D.hrp} طلب موظف`:'',D.bills.length?`${D.bills.length} التزام مستحق قريبًا`:'',D.open?`${D.open} طلب مفتوح`:''].filter(Boolean);if(pend.length)L.push('','بانتظارك: '+pend.join('، '));
+  return L.join('\n')}
+function mDrep(){if(!isAdmin())return `${mHd('chart','التقرير اليومي')}<p class="sub">التقرير متاح للمدير فقط.</p>`;
+  const k=st.modal.day||drDay(1),D=drData(k),r=D.r,today=dayKey(new Date());
+  const kv=(l,v,c)=>`<div class="kv"${c?` style="color:${c}"`:''}><span>${l}</span><b>${v}</b></div>`;
+  const sec=(t,i,b)=>b?`<div class="card stack" style="gap:6px"><h2>${ic(i,18)} ${t}</h2>${b}</div>`:'';
+  const chg=D.chg==null?'':`<span class="badge ${D.chg>=0?'ok':'out'}">${D.chg>=0?'▲':'▼'} ${Math.abs(D.chg)}% عن اليوم السابق</span>`;
+  const pay=Object.entries(r.pay).filter(([,a])=>a).map(([m,a])=>kv(esc((PM[m]||[m])[0]),M(a))).join('');
+  const top=D.top.map(([n,v],i)=>kv(`${i+1}. ${esc(n)} <span class="sub">× ${v.q}</span>`,M(v.a))).join('');
+  const staff=D.staff.map(([n,v])=>kv(`${esc(n)} <span class="sub">• ${v.count} فاتورة</span>`,M(v.total))).join('');
+  const sh=D.shifts.map(x=>kv(`${esc(x.who||'وردية')} <span class="sub">• ${fdt(x.closedAt)}</span>`,`${(x.diff||0)===0?'مطابق':(x.diff>0?'زيادة ':'عجز ')+M(Math.abs(x.diff))}`,(x.diff||0)<0?'var(--red)':(x.diff||0)>0?'var(--amb)':'')).join('');
+  const att=D.attOn?[kv('حاضر',`${D.present.length}`),...D.present.filter(x=>x.late).map(x=>kv(`متأخر: ${esc(x.u.name)}`,hmD(x.late),'var(--amb)')),...(D.absent.length?[kv('غائب',esc(D.absent.map(u=>u.name).join('، ')),'var(--red)')]:[]),...(D.leave.length?[kv('إجازة',esc(D.leave.map(u=>u.name).join('، ')))]:[])].join(''):'';
+  const stock=[D.outS.length?kv('نفد',esc(D.outS.slice(0,8).map(x=>x.name).join('، '))+(D.outS.length>8?` و${D.outS.length-8} أخرى`:''),'var(--red)'):'',D.low.length?kv('منخفض',esc(D.low.slice(0,8).map(x=>x.name).join('، '))+(D.low.length>8?` و${D.low.length-8} أخرى`:''),'var(--amb)'):''].join('');
+  const pend=[D.hrp?kv('طلبات الموظفين',`${D.hrp}`):'',D.bills.length?kv('التزامات مستحقة قريبًا',`${D.bills.length}`):'',D.open?kv('طلبات مفتوحة',`${D.open}`):''].join('');
+  return `${mHd('chart','تقرير '+drLbl(k))}<div class="stack">
+  <div class="row" style="gap:8px"><button class="btn" type="button" data-a="drNav" data-d="-1">اليوم السابق</button>${k<drDay(1)?`<button class="btn" type="button" data-a="drNav" data-d="1">اليوم التالي</button>`:''}${k!==today?`<button class="btn" type="button" data-a="drNav" data-d="0">اليوم حتى الآن</button>`:''}</div>
+  <div class="card stack" style="gap:6px"><div class="row sp"><span class="sub">صافي المبيعات</span>${chg}</div><b style="font-size:26px;color:var(--navy)">${M(r.net)}</b>
+  ${kv('عدد الفواتير',`${r.count}`)}${kv('متوسط الفاتورة',M(r.avg))}${kv('المرتجعات',M(r.refund))}${kv('المصروفات',M(r.expense))}${kv('الربح التقديري',M(r.profit))}</div>
+  ${sec('طرق الدفع','wallet',pay)}${sec('الأكثر مبيعًا','trophy',top)}${sec('مبيعات الموظفين','users',staff)}${sec('الورديات المغلقة','cash',sh)}${sec('الحضور','clock',att)}${sec('المخزون','box',stock)}${sec('بانتظارك','bell',pend)}
+  ${r.count||D.shifts.length?'':`<div class="sub" style="text-align:center">لا توجد مبيعات مسجلة في هذا اليوم.</div>`}
+  <div class="grid2"><button class="btn p" type="button" data-a="drShare">${ic('send',18)}مشاركة واتساب</button><button class="btn" type="button" data-a="drCopy">${ic('copy',18)}نسخ التقرير</button></div></div>`}
+Object.assign(A,{
+  drOpen:()=>{if(!isAdmin())return;st.modal={type:'drep',day:drDay(1)};renderModal()},
+  drNav:d=>{if(!st.modal||st.modal.type!=='drep')return;const n=+d.d;st.modal.day=n===0?dayKey(new Date()):drShift(st.modal.day,n);if(st.modal.day>dayKey(new Date()))st.modal.day=dayKey(new Date());renderModal()},
+  drShare:()=>{if(!st.modal||st.modal.type!=='drep')return;window.open('https://wa.me/?text='+encodeURIComponent(drText(st.modal.day)),'_blank','noopener')},
+  drCopy:async()=>{if(!st.modal||st.modal.type!=='drep')return;const t=drText(st.modal.day);try{await navigator.clipboard.writeText(t);toast('تم نسخ التقرير')}catch(e){prompt('انسخ التقرير:',t)}}
+});
 const NTF_DAYS=3;
 const ntfKey=()=>{const u=me();return u?'pos_ntf_'+u.id:''};
 function ntfStore(){const k=ntfKey();let o=null;try{o=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}return o&&typeof o==='object'?{s:o.s||[],p:o.p||[],init:!!o.init}:{s:[],p:[],init:false}}
@@ -5103,6 +5156,7 @@ function billDue(){const out=[];if(!isAdmin())return out;const t0=dStart(new Dat
   billDefs().filter(b=>b.active!==false).forEach(b=>{[mkNow(),mkShift(mkNow(),1)].forEach(mk=>{if(pays.some(p=>p.bill===b.id&&p.month===mk))return;const[y,m]=mk.split('-').map(Number);const due=new Date(y,m-1,Math.min(28,Math.max(1,+b.day||1)));if(mk!==mkNow()&&due<t0)return;
     const dl=Math.round((dStart(due)-t0)/864e5);if(dl>NTF_DAYS)return;out.push({b,mk,due,dl})})});return out}
 function ntfList(){const u=me();if(!u)return [];const L=[],adm=isAdmin();
+  if(adm&&Object.keys(S.sales||{}).length){const y=drDay(1);L.push({id:'drep:'+y,pk:'drep:'+y,k:'drep',ic:'chart',c:'#1D4ED8',bg:'#EFF6FF',lb:'التقرير اليومي',t:`تقرير ${drLbl(y)} جاهز`,d:drShort(y),at:new Date(y+'T23:59:00').toISOString(),go:{k:'drep',day:y},hot:1})}
   if(adm){hrL().forEach(x=>{if(x.kind==='adv'&&x.status==='pending')L.push({id:'adv:'+x.id,pk:'adv:'+x.id,k:'adv',ic:'wallet',c:'#047857',bg:'#ECFDF5',lb:'طلب سلفة',t:`${x.name||'موظف'} يطلب سلفة ${fmt(x.amount)}`,d:x.text||'بانتظار موافقتك وصرفها',at:x.at,go:{k:'emp',uid:x.uid,tab:'adv'},hot:1});
       if(x.kind==='cmp'&&x.status==='open')L.push({id:'cmp:'+x.id,pk:'cmp:'+x.id,k:'cmp',ic:'msg',c:'#B91C1C',bg:'#FEF2F2',lb:esc(x.t||'طلب'),t:`${x.name||'موظف'} أرسل ${x.t||'طلبًا'}`,d:x.text||'',at:x.at,go:{k:'emp',uid:x.uid,tab:'req'},hot:1})});
     const td=dayKey(new Date());billDue().forEach(({b,mk,due,dl})=>{const rent=/إيجار|ايجار/.test(b.name||''),st0=dl<0?'late':dl===0?'today':'soon';
@@ -5124,6 +5178,7 @@ function mNtf(){const L=ntfList(),s=new Set(st.modal.seen||[]),perm=('Notificati
   return `${mHd('bell','الإشعارات')}${perm==='default'?`<button class="ntfperm" data-a="ntfPerm">${ic('bell',18)}<span class="g1"><b>تفعيل إشعارات الجهاز</b><small>تصلك التنبيهات حتى لو كان التطبيق في الخلفية</small></span></button>`:''}
   ${L.length?`<div class="ntfl">${L.map(n=>`<button class="ntfi ${s.has(n.id)?'':'new'}" data-a="ntfGo" data-id="${esc(n.id)}"><span class="ntfic" style="color:${n.c};background:${n.bg}">${ic(n.ic,20)}</span><span class="g1"><small class="ntflb" style="color:${n.c}">${n.lb}</small><b>${esc(n.t)}</b>${n.d?`<small>${esc(n.d)}</small>`:''}<small class="ntft">${n.k==='bill'?'':ago(n.at)}</small></span>${s.has(n.id)?'':'<i class="ntfdot"></i>'}</button>`).join('')}</div>`:`<div class="empty" style="padding:34px 0"><span class="ntfic" style="width:60px;height:60px;color:#94A3B8;background:#F1F5F9">${ic('bellOff',28)}</span><b>لا توجد إشعارات</b><span class="sub">ستظهر هنا طلبات السلف والطلبات الجديدة ومواعيد الالتزامات</span></div>`}`}
 function ntfNav(g){if(!g)return;st.modal=null;ntfClose(true);
+  if(g.k==='drep'&&isAdmin()){st.modal={type:'drep',day:g.day||drDay(1)};renderModal();return}
   if(g.k==='ord'){if(S.orders[g.id]){st.modal={type:'order',id:g.id};if(st.view!=='orders'&&!isStaff()){st.view='orders';st.sub=null;render()}else renderModal()}return}
   if(g.k==='emp'&&isAdmin()&&S.users[g.uid]){st.empId=g.uid;st.etab=g.tab||'att';st.emk=mkNow();A.go({v:'more',s:'emp'});return}
   if(g.k==='bill'&&isAdmin()){st.bmk=g.mk||mkNow();A.go({v:'more',s:'bills'});return}
