@@ -1,15 +1,5 @@
 {
   "buildCommand": "export CONVEX_DEPLOY_KEY=\"$(node key.mjs)\" && npx convex deploy --cmd 'npm run build' --cmd-url-env-var-name CONVEX_URL",
   "outputDirectory": "dist",
-  "headers": [
-    {
-      "source": "/convex.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400"
-        }
-      ]
-    }
-  ]
+  "headers": [{ "source": "/convex.js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }, { "source": "/manifest.webmanifest", "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }] }, { "source": "/KashierPrint.exe", "headers": [{ "key": "Content-Type", "value": "application/octet-stream" }, { "key": "Content-Disposition", "value": "attachment; filename=KashierPrint.exe" }] }]
 }
