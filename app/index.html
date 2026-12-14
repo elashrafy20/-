@@ -1945,6 +1945,14 @@ body.lvmode{background:#fff}
   body.sfx.sfxv .app.sale.wide .pg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 }
 @media (min-width:1600px){.app.sale.wide .pg{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+
+/* ===== شاشة الدخول للاب توب: رمز الدخول فقط في المنتصف ===== */
+@media (min-width:1024px){
+  .lgw .lggrid{display:flex!important;flex-direction:column;max-width:460px!important;width:100%;align-items:stretch;justify-content:center;gap:0}
+  .lgw .lgtop{display:none!important}
+  .lgw .lgsheet{width:100%;margin:0 auto;border-radius:30px;box-shadow:0 40px 100px -20px rgba(2,6,23,.6),0 0 0 1px rgba(255,255,255,.08)}
+  .lgw.lgfresh .lgsheet{animation:dlgIn .4s cubic-bezier(.2,.8,.2,1)}
+}
 </style>
 <div id="modal"></div><div id="toast" role="status" aria-live="polite"></div>
 
