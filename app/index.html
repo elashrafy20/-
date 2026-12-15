@@ -5058,15 +5058,18 @@ Object.assign(A,{
   billPay:d=>{const b=S.bills[d.id];if(!b)return;const mk=st.bmk||mkNow();st.modal={type:'psrc',kind:'bill',id:d.id,month:mk,amount:b.amount,edit:true,title:'دفع '+b.name+' • '+mkLbl(mk)};renderModal()},
   bioOn:async()=>{const u=me();if(!u)return;try{await bioReg(u);render();toast('تم تفعيل '+bioName()+' على هذا الجهاز')}catch(e){toast('لم يتم التفعيل. تأكد أن البصمة أو Face ID مفعّلة في إعدادات جوالك',1)}},
   bioOff:()=>{const u=me();if(!u||!confirm('إلغاء البصمة من هذا الجهاز؟'))return;try{localStorage.removeItem(bioKey(u.id))}catch(e){}render()},
-  attTap:async()=>{const u=me();if(!u||st._att)return;st._att=1;try{const c=hrcfg(),k=bioGet(u.id);let bio=false,loc=null;
+  attTap:async(d,el)=>{const u=me();if(!u||st._att)return;st._att=1;const bt=el&&el.closest?el.closest('.atbtn'):null,bh=bt?bt.innerHTML:'';const busy=t=>{if(bt){bt.disabled=true;bt.innerHTML=`<span class="atfp">${ic('fp',44)}</span><b>${t}</b><small>لحظات…</small>`}};try{const c=hrcfg(),k=bioGet(u.id);let bio=false,loc=null;
       if(!bioCan()){toast('هذا الجهاز لا يدعم البصمة أو الوجه. سجّل من جوال يدعمها',1);return}
-      if(geoReq()){const g=await geoCheckIn();if(g.err){toast(g.err,1);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}return}loc=g.loc}
+      const gP=geoReq()?geoCheckIn():null;if(gP)gP.catch(()=>{});
+      busy('جاري التحقق من '+bioName());
       if(k){try{bio=await bioCheck(u)}catch(e){bio=false}if(!bio){toast('لم يتم التحقق من '+bioName()+'، حاول مرة أخرى',1);return}}
       else{try{await bioReg(u);bio=true}catch(e){toast('يجب تفعيل '+bioName()+' لتسجيل الحضور',1);return}}
+      if(gP){busy('جاري التأكد من موقعك');const g=await gP;if(g.err){toast(g.err,1);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}return}loc=g.loc}
+      busy('جاري الحفظ');
       const op=attOpen(u.id);
       if(op){await put('att',op.id,{...op,out:now(),bioOut:bio,...(loc?{locOut:loc}:{})});toast(`تم تسجيل الانصراف • عملت ${hmD(attMin({...op,out:now()}))}`)}
       else{const a={uid:u.id,name:u.name,in:now(),day:dayKey(new Date()),out:null,bio,...(loc?{loc}:{})};await put('att',uid(),a);const lt=lateMin(a);toast(lt?`تم تسجيل الحضور • متأخر ${lt} دقيقة`:'تم تسجيل الحضور • يومك سعيد')}
-      try{navigator.vibrate&&navigator.vibrate([30,50,30])}catch(e){}render()}finally{st._att=0}}
+      try{navigator.vibrate&&navigator.vibrate([30,50,30])}catch(e){}render()}finally{st._att=0;if(bt&&bt.isConnected&&bt.disabled){bt.disabled=false;bt.innerHTML=bh}}}
 });
 Object.assign(F,{
   psrcSave:async fd=>{const m=st.modal,a=r2(+String(normDig(fd.get('a')||'')).replace(/[^\d.]/g,'')||0),src=String(fd.get('src')||''),note=String(fd.get('note')||'').trim();if(!src){toast('اختر مصدر الدفع',1);return}
@@ -5227,16 +5230,16 @@ const geoSite=()=>{const g=hrcfg().geo;return g&&isFinite(+g.lat)&&isFinite(+g.l
 const geoReq=()=>{const c=hrcfg();return !!(c.geoOn&&geoSite())};
 const geoRad=()=>Math.min(1000,Math.max(15,+hrcfg().radius||100));
 function geoDist(a,b){const R=6371000,t=x=>x*Math.PI/180,dA=t(b.lat-a.lat),dO=t(b.lng-a.lng);const h=Math.sin(dA/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dO/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
-function geoFix(ms,want,minN,minMs){minN=minN||3;minMs=minMs||5000;return new Promise((res,rej)=>{if(!navigator.geolocation||!window.isSecureContext)return rej({code:9});const L=[];let last=null,done=false,w=null,tm=null;const t0=Date.now();
+function geoFix(ms,want,minN,minMs,good){minN=minN||3;minMs=minMs||5000;return new Promise((res,rej)=>{if(!navigator.geolocation||!window.isSecureContext)return rej({code:9});const L=[];let last=null,done=false,w=null,tm=null;const t0=Date.now();
   const calc=()=>{if(!L.length)return null;const best=Math.min(...L.map(x=>x.acc)),lim=Math.max(best*2,best+10),U=L.filter(x=>x.acc<=lim);let sw=0,la=0,ln=0;U.forEach(x=>{const wt=1/Math.max(1,x.acc)**2;sw+=wt;la+=x.lat*wt;ln+=x.lng*wt});return{lat:la/sw,lng:ln/sw,acc:Math.round(best),n:U.length}};
-  let iv=null;const ok=()=>{const r=calc(),el=Date.now()-t0;return r&&r.acc<=want&&((L.length>=minN&&el>2500)||el>minMs)};
+  let iv=null;const ok=()=>{const r=calc(),el=Date.now()-t0;if(r&&good&&el>600&&good(r))return true;return r&&r.acc<=want&&((L.length>=minN&&el>2500)||el>minMs)};
   const fin=()=>{if(done)return;done=true;try{if(w!=null)navigator.geolocation.clearWatch(w)}catch(e){}clearTimeout(tm);clearInterval(iv);const r=calc();r?res(r):rej(last||{code:3})};
   try{w=navigator.geolocation.watchPosition(p=>{L.push({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||9999});if(ok())fin()},e=>{last=e;if(e.code===1){L.length=0;fin()}},{enableHighAccuracy:true,maximumAge:0,timeout:ms})}catch(e){return rej({code:9})}
   iv=setInterval(()=>{if(ok())fin()},500);tm=setTimeout(fin,ms)})}
 const geoErr=e=>e&&e.code===1?'اسمح بالوصول إلى الموقع من إعدادات المتصفح ثم حاول مرة أخرى':e&&e.code===9?'هذا الجهاز أو المتصفح لا يدعم تحديد الموقع':'تعذّر تحديد موقعك. شغّل الموقع (GPS) وحاول مرة أخرى';
 const geoTol=(g,p)=>geoRad()+Math.min(+p.acc||0,40)+Math.min(+g.acc||0,30);
-async function geoCheckIn(){const g=geoSite();toast('جاري التحقق من وجودك داخل المطعم…');
-  let p;try{p=await geoFix(16000,15,3)}catch(e){return{err:geoErr(e)}}
+async function geoCheckIn(){const g=geoSite();
+  let p;try{p=await geoFix(12000,15,3,5000,r=>r.acc<=Math.max(50,geoRad())&&geoDist(g,r)<=geoTol(g,r))}catch(e){return{err:geoErr(e)}}
   if(p.acc>200)return{err:`إشارة الموقع ضعيفة الآن (±${p.acc} م). شغّل الموقع الدقيق وحاول مرة أخرى`};
   const d=Math.round(geoDist(g,p)),tol=Math.round(geoTol(g,p));if(d>tol)return{err:`لم نتمكن من تأكيد وجودك داخل المطعم (المسافة ${d} م، المسموح ${tol} م). اقترب من وسط المطعم وحاول مرة أخرى`};
   return{loc:{lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6),acc:p.acc,dist:d}}}
