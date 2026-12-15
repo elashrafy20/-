@@ -2963,12 +2963,15 @@ function renderLeave(u,lv){const app=$('#app');app.className='app v-leave';const
 /* -------- حذف البيانات التجريبية -------- */
 const WIPE=[['sales','المبيعات والفواتير والمرتجعات','rec',['sales','returns','held','cpays']],['orders','الطلبات وتذاكر المطبخ','send',['orders','kitchen']],['money','المصروفات والورديات والخزينة','wallet',['expenses','shifts','safe']],['purchases','فواتير المشتريات','bag',['purchases']],['customers','العملاء','users',['customers']],['products','المنتجات والأقسام وحركات المخزون','box',['products','cats','moves']],['hr','الحضور والسلف والطلبات والرواتب','fp',['att','hr']],['bills','الالتزامات الشهرية','rec',['bills']],['coupons','أكواد الخصم','tag',['coupons']]];
 const wipeN=g=>g[3].reduce((a,c)=>a+Object.keys(S[c]||{}).length,0);
+const wipeX=()=>[...Object.keys(S.users||{}).filter(id=>id!==st.user).map(id=>['users',id]),...Object.keys(S.meta||{}).map(k=>['meta',k])];
+const wipeT=m=>WIPE.filter(g=>m.sel[g[0]]).reduce((a,g)=>a+wipeN(g),0)+(m.fresh?wipeX().length:0);
 function mWipe(){const m=st.modal,sel=m.sel||{};if(m.busy)return `${mHd('trash','جاري الحذف…')}<div class="wpprog"><div class="wpbar"><i id="wpBar" style="width:0%"></i></div><b id="wpTx">جاري التحضير…</b><small>لا تغلق الصفحة حتى ينتهي الحذف</small></div>`;
-  const total=WIPE.filter(g=>sel[g[0]]).reduce((a,g)=>a+wipeN(g),0);
+  const total=wipeT(m);
   return `${mHd('trash','حذف البيانات التجريبية')}<div class="stack"><div class="banner out" style="padding:10px 12px;line-height:1.6">${ic('alert',18)}<span>اختر البيانات التي تريد حذفها نهائيًا من كل الأجهزة. <b>لا يمكن التراجع</b> إلا من نسخة احتياطية.</span></div>
   <div class="wpl">${WIPE.map(g=>{const n=wipeN(g);return `<label class="wpi ${n?'':'z'}"><input type="checkbox" data-a="wpSel" data-g="${g[0]}" ${sel[g[0]]?'checked':''} ${n?'':'disabled'}><span class="wpic">${ic(g[2],18)}</span><span class="g1"><b>${g[1]}</b><small>${n?n+' سجل':'لا توجد بيانات'}</small></span><i class="wpck">${ic('check',14)}</i></label>`}).join('')}</div>
   <div class="row" style="gap:8px"><button type="button" class="chip" data-a="wipeAll" data-v="1">تحديد الكل</button><button type="button" class="chip" data-a="wipeAll" data-v="0">إلغاء التحديد</button></div>
-  <div class="sub" style="font-size:12px">لن تُحذف حسابات المستخدمين ولا إعدادات المحل والمنيو.</div>
+  <label class="rtsw"><span class="g1"><b>بداية جديدة لمالك جديد</b><small>يحذف كل ما سبق، ومعه حسابات كل المستخدمين عدا حسابك، وكل الإعدادات (بيانات المحل والمنيو وموقع الحضور)، ويبدأ ترقيم الفواتير والطلبات من 1</small></span><input type="checkbox" id="wpFresh" data-a="wpFresh" ${m.fresh?'checked':''}><i></i></label>
+  <div class="sub" style="font-size:12px">${m.fresh?'بعد الحذف يبقى حسابك أنت فقط، ورمز المتجر كما هو. غيّر الرمز من الإعدادات قبل تسليم النظام.':'لن تُحذف حسابات المستخدمين ولا إعدادات المحل والمنيو.'}</div>
   <label class="rtsw"><span class="g1"><b>تنزيل نسخة احتياطية قبل الحذف</b><small>للاحتياط، يمكنك استرجاعها لاحقًا</small></span><input type="checkbox" id="wpBk" checked><i></i></label>
   <label class="fld">للتأكيد اكتب كلمة <b>حذف</b><input class="in" id="wpCf" autocomplete="off" placeholder="حذف"></label>
   <button class="btn d big" id="wpGo" data-a="wipeGo" ${total?'':'disabled'}>${ic('trash',18)}${total?`حذف ${total} سجل نهائيًا`:'اختر ما تريد حذفه'}</button></div>`}
@@ -5273,10 +5276,11 @@ function ldrHide(){const l=document.getElementById('ldr');if(!l||l.dataset.h)ret
 Object.assign(A,{lvSkip:()=>{st.lvSkip=1;lvStop();render()}});
 Object.assign(A,{
   wipeOpen:()=>{if(!isAdmin())return;st.modal={type:'wipe',sel:{}};renderModal()},
-  wpSel:(d,t)=>{const m=st.modal;if(!m||m.type!=='wipe')return;setTimeout(()=>{if(t.checked)m.sel[d.g]=1;else delete m.sel[d.g];const total=WIPE.filter(g=>m.sel[g[0]]).reduce((a,g)=>a+wipeN(g),0),b=$('#wpGo');if(b){b.disabled=!total;b.innerHTML=ic('trash',18)+(total?`حذف ${total} سجل نهائيًا`:'اختر ما تريد حذفه')}},0)},
-  wipeAll:d=>{const m=st.modal;if(!m||m.type!=='wipe')return;m.sel={};if(d.v==='1')WIPE.forEach(g=>{if(wipeN(g))m.sel[g[0]]=1});const bk=$('#wpBk')?.checked,cf=$('#wpCf')?.value||'';renderModal();const b=$('#wpBk');if(b)b.checked=bk!==false;const c=$('#wpCf');if(c)c.value=cf},
+  wpSel:(d,t)=>{const m=st.modal;if(!m||m.type!=='wipe')return;setTimeout(()=>{if(t.checked)m.sel[d.g]=1;else delete m.sel[d.g];const total=wipeT(m),b=$('#wpGo');if(b){b.disabled=!total;b.innerHTML=ic('trash',18)+(total?`حذف ${total} سجل نهائيًا`:'اختر ما تريد حذفه')}},0)},
+  wpFresh:(d,t)=>{const m=st.modal;if(!m||m.type!=='wipe')return;setTimeout(()=>{m.fresh=!!t.checked;if(m.fresh){m.sel={};WIPE.forEach(g=>{if(wipeN(g))m.sel[g[0]]=1})}const bk=$('#wpBk')?.checked,cf=$('#wpCf')?.value||'';renderModal();const b=$('#wpBk');if(b)b.checked=bk!==false;const c=$('#wpCf');if(c)c.value=cf},0)},
+  wipeAll:d=>{const m=st.modal;if(!m||m.type!=='wipe')return;m.sel={};if(d.v==='0')m.fresh=false;if(d.v==='1')WIPE.forEach(g=>{if(wipeN(g))m.sel[g[0]]=1});const bk=$('#wpBk')?.checked,cf=$('#wpCf')?.value||'';renderModal();const b=$('#wpBk');if(b)b.checked=bk!==false;const c=$('#wpCf');if(c)c.value=cf},
   wipeGo:async()=>{const m=st.modal;if(!m||m.type!=='wipe'||!isAdmin())return;if(String($('#wpCf')?.value||'').trim()!=='حذف'){toast('اكتب كلمة «حذف» للتأكيد',1);$('#wpCf')?.focus();return}
-    const gs=WIPE.filter(g=>m.sel[g[0]]);const jobs=[];gs.forEach(g=>g[3].forEach(c=>Object.keys(S[c]||{}).forEach(id=>jobs.push([c,id]))));if(!jobs.length)return;
+    if(m.fresh)WIPE.forEach(g=>{m.sel[g[0]]=1});const gs=WIPE.filter(g=>m.sel[g[0]]);const jobs=[];gs.forEach(g=>g[3].forEach(c=>Object.keys(S[c]||{}).forEach(id=>jobs.push([c,id]))));const fresh=!!m.fresh,late=fresh?wipeX():[];if(!jobs.length&&!late.length)return;
     if($('#wpBk')?.checked){try{await A.bkExport()}catch(e){}await new Promise(r=>setTimeout(r,600))}
     m.busy=1;renderModal();let done=0;const upd=()=>{const b=$('#wpBar'),t=$('#wpTx');if(b)b.style.width=Math.round(done/jobs.length*100)+'%';if(t)t.textContent=`تم حذف ${done} من ${jobs.length}`};
     const q=jobs.slice();const worker=async()=>{while(q.length){const[c,id]=q.shift();try{await del(c,id)}catch(e){}done++;if(done%5===0||!q.length)upd()}};
