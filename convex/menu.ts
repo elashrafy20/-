@@ -184,7 +184,9 @@ export const place = mutation({
       if (!r.ok) throw new ConvexError("كود الخصم: " + r.err);
       disc = r.disc; cpRef = { id: f.row.key, code: f.c.code }; cpRow = f.row; cpDoc = f.c;
     }
-    const total = r2(sub - disc + fee);
+    const rate = +s.rate || 0, after = r2(sub - disc + fee);
+    const vat = s.incl ? r2((after * rate) / (100 + rate)) : r2((after * rate) / 100);
+    const total = s.incl ? after : r2(after + vat);
 
     const cRow = await rowOf(ctx, "meta", "ocounter");
     const n = (+(parse(cRow?.data) || {}).n || 0) + 1;
@@ -193,7 +195,7 @@ export const place = mutation({
 
     const id = Date.now().toString(36) + rand().slice(0, 8);
     const tok = rand();
-    const order = { no: String(n), at: new Date().toISOString(), status: "new", type: a.type, name, extra, note, items, sub, fee, phone: "", disc, coupon: cpRef, loy: null, total, src: "menu", custId: "", pubTok: tok };
+    const order = { no: String(n), at: new Date().toISOString(), status: "new", type: a.type, name, extra, note, items, sub, fee, phone: "", disc, coupon: cpRef, loy: null, vat, total, src: "menu", custId: "", pubTok: tok };
     await ctx.db.insert("docs", { col: "orders", key: id, data: JSON.stringify(order) });
 
     if (cpRow && cpDoc) {
@@ -208,7 +210,7 @@ export const place = mutation({
 function pubOrder(d: any) {
   return { no: String(d.no || ""), at: d.at || "", status: d.status || "new", type: d.type || "local", name: d.name || "", extra: d.extra || "", note: d.note || "",
     items: (d.items || []).map((l: any) => ({ pid: l.pid, name: l.name, price: +l.price || 0, qty: +l.qty || 0 })),
-    sub: +d.sub || 0, fee: +d.fee || 0, disc: +d.disc || 0, total: +d.total || 0, src: "menu",
+    sub: +d.sub || 0, fee: +d.fee || 0, disc: +d.disc || 0, vat: +d.vat || 0, total: +d.total || 0, src: "menu",
     coupon: d.coupon ? { code: d.coupon.code || "" } : null };
 }
 
