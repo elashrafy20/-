@@ -5282,10 +5282,10 @@ Object.assign(A,{
   wipeGo:async()=>{const m=st.modal;if(!m||m.type!=='wipe'||!isAdmin())return;if(String($('#wpCf')?.value||'').trim()!=='حذف'){toast('اكتب كلمة «حذف» للتأكيد',1);$('#wpCf')?.focus();return}
     if(m.fresh)WIPE.forEach(g=>{m.sel[g[0]]=1});const gs=WIPE.filter(g=>m.sel[g[0]]);const jobs=[];gs.forEach(g=>g[3].forEach(c=>Object.keys(S[c]||{}).forEach(id=>jobs.push([c,id]))));const fresh=!!m.fresh,late=fresh?wipeX():[];if(!jobs.length&&!late.length)return;
     if($('#wpBk')?.checked){try{await A.bkExport()}catch(e){}await new Promise(r=>setTimeout(r,600))}
-    m.busy=1;renderModal();let done=0;const upd=()=>{const b=$('#wpBar'),t=$('#wpTx');if(b)b.style.width=Math.round(done/jobs.length*100)+'%';if(t)t.textContent=`تم حذف ${done} من ${jobs.length}`};
-    const q=jobs.slice();const worker=async()=>{while(q.length){const[c,id]=q.shift();try{await del(c,id)}catch(e){}done++;if(done%5===0||!q.length)upd()}};
-    await Promise.all(Array.from({length:mode==='cvx'?8:1},worker));if(mode==='local')saveLocal();
-    st.modal=null;st.cart.length=0;render();toast(`تم حذف ${done} سجل • النظام نظيف الآن`)}
+    m.busy=1;renderModal();let done=0;const N=jobs.length+late.length;const upd=()=>{const b=$('#wpBar'),t=$('#wpTx');if(b)b.style.width=Math.round(done/N*100)+'%';if(t)t.textContent=`تم حذف ${done} من ${N}`};
+    const run=async L=>{const q=L.slice();const worker=async()=>{while(q.length){const[c,id]=q.shift();try{await del(c,id)}catch(e){}done++;if(done%5===0||!q.length)upd()}};await Promise.all(Array.from({length:mode==='cvx'?8:1},worker))};
+    await run(jobs);if(late.length)await run(late);if(mode==='local')saveLocal();
+    st.modal=null;st.cart.length=0;render();toast(fresh?`تم حذف ${done} سجل • النظام جاهز لمالك جديد، غيّر رمز المتجر من الإعدادات`:`تم حذف ${done} سجل • النظام نظيف الآن`)}
 });
 
 Object.assign(A,{nsxT:()=>{const el=document.querySelector('.nsx');let o=false;try{o=localStorage.getItem('pos_nsx')!=='1';localStorage.setItem('pos_nsx',o?'1':'0')}catch(e){o=!(el&&el.classList.contains('open'))}
