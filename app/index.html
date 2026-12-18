@@ -24,6 +24,27 @@ button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}
 .m{white-space:nowrap;font-variant-numeric:tabular-nums}.cs{font-size:.75em;margin-inline-start:.25em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="brandBase">
+.brimg{background:#fff!important;overflow:hidden;padding:6px}.brimg img{width:100%;height:100%;object-fit:contain;display:block}
+.brpv{--bp:#2563EB;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--bp) 10%,#fff),#fff)}
+.brpvh{display:flex;gap:10px;align-items:center;flex:1 1 100%}.brpvh b{display:block;font-size:16px;color:color-mix(in srgb,var(--bp) 62%,#000)}.brpvh small{color:var(--mut);font-size:12px}
+.brpvl{width:46px;height:46px;border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:var(--bp);overflow:hidden;flex:none}.brpvl img{width:100%;height:100%;object-fit:contain}
+.brpvb{background:var(--bp);color:#fff;border-radius:12px;padding:8px 14px;font-weight:700;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.brpvt{background:color-mix(in srgb,var(--bp) 14%,#fff);color:var(--bp);border-radius:12px;padding:8px 14px;font-weight:700;font-size:13px}
+.brlg{width:72px;height:72px;border-radius:18px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--mut);background:var(--bg);overflow:hidden;flex:none}.brlg img{width:100%;height:100%;object-fit:contain}
+.brpick{width:44px;height:36px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:2px;cursor:pointer}
+.lglogo.brimg img{border-radius:16px}.mlogo.brimg{padding:5px}
+.lkmode{min-height:100vh}.lkw{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,var(--bg),#fff)}
+.lkc{max-width:420px;width:100%;background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px 22px;text-align:center;box-shadow:0 20px 50px -24px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px;align-items:center}
+.lkl{width:64px;height:64px;border-radius:20px;background:var(--bg);color:var(--navy);font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.lkc h1{font-size:18px;color:var(--navy);margin:0}.lkc h2{font-size:17px;margin:0}.lkc p{color:var(--mut);font-size:13.5px;line-height:1.8;margin:0}
+.lkic{width:52px;height:52px;border-radius:50%;background:#FEF3C7;color:var(--amb);display:flex;align-items:center;justify-content:center}
+.lksn{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:8px 12px;width:100%}.lksn span{color:var(--mut);font-size:12.5px;flex:1;text-align:right}.lksn b{font-size:18px;letter-spacing:2px;font-family:ui-monospace,monospace}
+.lkc .grid2{width:100%}
+.lkq{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.lkq .chip{position:relative}.lkq .chip input{position:absolute;opacity:0}.lkq .chip span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;background:#fff}.lkq .chip input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}
+.lkr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px}.lkr .badge{white-space:nowrap}
+.lk-ok{background:#ECFDF5;color:#047857}.lk-warn{background:#FFFBEB;color:#B45309}.lk-bad{background:#FEF2F2;color:#B91C1C}.lk-lo{background:#F3F4F6;color:#4B5563}
+</style>
 </head>
 <body>
 <style>
@@ -1976,7 +1997,7 @@ const P={fsOn:'<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h
 const ic=(n,s)=>`<svg class="i" ${s?`style="width:${s}px;height:${s}px"`:''} viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
 
 /* ---------- الإعدادات والعملة ---------- */
-const cfg=()=>Object.assign({name:'',vatNo:'',addr:'',phone:'',cur:'SAR',rate:15,incl:true,footer:'شكرًا لزيارتكم',minStockDef:5},S.meta.settings||{});
+const cfg=()=>Object.assign({name:'',vatNo:'',addr:'',phone:'',cur:'SAR',rate:15,incl:true,footer:'شكرًا لزيارتكم',minStockDef:5,logo:(S.meta.brand&&S.meta.brand.rcLogo!==false&&S.meta.brand.logo)||''},S.meta.settings||{});
 const SAR='<svg class="sar" viewBox="0 0 24 24" role="img" aria-label="ريال سعودي"><path d="M10 2.977v13.19a2 2 0 0 1-1.23 1.846L4 19.999"/><path d="M14 4v9.523a1 1 0 0 0 1.371.928L19 13"/><path d="m19 18-5 2"/><path d="M19 8 4 14"/></svg>';
 const sym=()=>cfg().cur==='EGP'?'<span class="cs">ج.م</span>':SAR;
 const fmt=n=>(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -2009,6 +2030,7 @@ function cvxStart(code){
   mode='loading';const seen=new Set();
   ldrShow();
   COLS.forEach(c=>cvx.onUpdate(CA.list,{code,col:c},rows=>{const o={};rows.forEach(r=>{try{o[r.k]=JSON.parse(r.d)}catch(e){}});S[c]=o;seen.add(c);if(mode==='loading')ldrProg(seen.size/COLS.length);if(mode==='loading'&&seen.size===COLS.length)mode='cvx';if(mode==='cvx')render()},e=>{if(window.__rot)return;if(String(e&&(e.data||e.message)).includes('BAD_CODE')){try{localStorage.removeItem(SKEY)}catch(_){}location.reload()}}));
+  licStart(code);
   cvx.onUpdate&&setInterval(()=>{try{const s=cvx.connectionState();document.body.classList.toggle('offl',!s.isWebSocketConnected)}catch(e){}},2000);
 }
 function cvxGate(kind,err){ldrHide();
@@ -2900,6 +2922,8 @@ function vSettings(){
   const c=cfg();
   return `${backHead('الإعدادات','')}
   <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="loySetOpen"><span class="th" style="background:#F0FDFA;color:#0F766E">${ic('award')}</span><span class="g1"><b>نقاط الولاء</b><div class="sub" style="font-size:12px">${loyCfg().on?`مفعّلة • ${loyCfg().earn} نقطة لكل 1 ${curName()} • كل 1000 نقطة = ${fmt(loyCfg().val)}`:'متوقفة • كافئ عملاءك بنقاط على مشترياتهم'}</div></span>${loyCfg().on?'<span class="badge ok">مفعّلة</span>':''}${ic('back',18)}</button>
+  <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="brandOpen"><span class="th" style="background:#FDF4FF;color:#A21CAF">${ic('star')}</span><span class="g1"><b>الهوية والشكل</b><div class="sub" style="font-size:12px">${(()=>{const b=brand();return [b.name?esc(b.name):'الاسم الافتراضي',b.logo?'شعار ✓':'بدون شعار',b.color?'لون مخصص':'اللون الافتراضي'].join(' • ')})()}</div></span>${ic('back',18)}</button>
+  ${licVendor()?`<button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="licOpen"><span class="th" style="background:#ECFDF5;color:#047857">${ic('shield')}</span><span class="g1"><b>تفعيل متاجر العملاء</b><div class="sub" style="font-size:12px">فعّل أي متجر برمزه لمدة أيام أو أشهر أو سنة</div></span>${ic('back',18)}</button>`:''}
   <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="prnOpen"><span class="th" style="background:#EFF6FF;color:var(--blue)">${ic('print')}</span><span class="g1"><b>الطابعات الحرارية</b><div class="sub">${(()=>{const p=prnCfg();return p.on?`مباشرة • ${p.rc?'الفواتير ✓':'الفواتير —'} • ${p.kt?(p.kt.startsWith('ip:')?'المطبخ 🌐':'المطبخ ✓'):'المطبخ —'}`:'نافذة الطباعة العادية'})()}</div></span>${ic('back',18)}</button>
   <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="kSetOpen"><span class="th" style="background:#FFF7ED;color:#C2410C">${ic('flame')}</span><span class="g1"><b>طلبات المطبخ</b><div class="sub">${kcfg().on?'مفعّلة • كل فاتورة تصل للمطبخ لحظيًا':'غير مفعّلة'}</div></span>${ic('back',18)}</button>
   <button class="card li" style="width:100%;text-align:right;margin-bottom:12px;min-height:60px" data-a="sndOpen"><span class="th" style="background:#EFF6FF;color:var(--blue)">${ic('bell')}</span><span class="g1"><b>الأصوات والتنبيهات</b><div class="sub" style="font-size:12px">${sndCfg().on?'مفعّلة':'متوقفة'} • صوت الطلبات الجديدة والمنيو</div></span>${ic('back',18)}</button>
@@ -2924,10 +2948,13 @@ function vSettings(){
 
 /* ---------- العرض ---------- */
 function render(){
+  try{brandTick()}catch(e){}
   if(mode==='gate')ldrHide();
   if(mode==='loading'||mode==='gate')return;ldrHide();
   if(mode==='pub'){pubRender();return}
+  if(mode==='cvx'&&licLocked()){renderLock();return}
   if(!authed()){renderLogin();return}
+  try{licWarn()}catch(e){}
   {const _u=me(),_lv=_u&&!isAdmin()&&!st.lvSkip&&onLeave(_u.id);if(_lv){renderLeave(_u,_lv);return}else lvStop()}
   if(isStaff()){st.view='me';st.sub=null}else if(isKitchen()){if(st.view!=='me')st.view='kitchen';st.sub=null}else if(isDriver()){if(st.view!=='me')st.view='driver';st.sub=null}else if(st.view==='driver')st.view='home';
   if(st.view==='kitchen'&&!isKitchen()&&!kcfg().on)st.view='home';
@@ -2984,7 +3011,7 @@ function renderModal(){
   const m=st.modal;const fb=document.querySelector('.nav .fab');if(fb){const o=!!(m&&m.type==='quick');fb.classList.toggle('open',o);fb.setAttribute('aria-expanded',o)}
   if(!m){$('#modal').innerHTML='';st._mt=null;if(st._stash){Object.assign(st,st._stash);st._stash=null;if(st.view==='sale')render()}return}
   const key=m.type+'|'+(m.id||'');const fresh=st._mt!==key;st._mt=key;
-  const B={drep:mDrep,rot:mRot,wipe:mWipe,cpq:mCpq,ntf:mNtf,psrc:mPsrc,hrreq:mHrReq,hradj:mHrAdj,cmpr:mCmpReply,hrset:mHrSet,bill:mBill,cp:mCp,safe:mSafe,retd:mRetView,qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,prn:mPrn,dlv:mDlv,dlvok:mDlvOk,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
+  const B={brand:mBrand,lic:mLic,drep:mDrep,rot:mRot,wipe:mWipe,cpq:mCpq,ntf:mNtf,psrc:mPsrc,hrreq:mHrReq,hradj:mHrAdj,cmpr:mCmpReply,hrset:mHrSet,bill:mBill,cp:mCp,safe:mSafe,retd:mRetView,qr:mQr,cst:mCst,cpay:mCpay,cpok:mCpOk,bcnew:mBcNew,loy:mLoy,loyset:mLoySet,snd:mSnd,drv:mDrv,assign:mAssign,deliver:mDeliver,dfail:mFail,coupon:mCoupon,quick:mQuick,user:mUser,order:mOrder,sent:mSent,bulk:mBulk,kset:mKset,prn:mPrn,dlv:mDlv,dlvok:mDlvOk,featPick:mFeatPick,catEdit:mCatEdit,menuItem:mMenuItem,mprod:mProdSheet,basket:mBasket,cart:mCart,pay:mPay,receipt:mReceipt,product:mProduct,adjust:mAdjust,ret:mReturn,customer:mCustomer,held:mHeld,purchase:mPurchase,purView:mPurView}[m.type];
   const LG=new Set(['dlv','product','coupon','catEdit','featPick','bulk','menuItem','order','drv','ret','quick','purchase','purView','mprod','basket']);
   $('#modal').innerHTML=`<div class="ov${fresh?' anim':''}" data-a="ovClose"><div class="md${m.type==='cart'||m.type==='basket'?' full':''}${m.type==='quick'?' qmd':''}${m.type==='pay'?' paymd':''}${LG.has(m.type)?' md-lg':''}" role="dialog" aria-modal="true">${B()}</div></div>`;
   if(fresh&&WIDE()&&['product','customer','user','coupon','catEdit','adjust'].includes(m.type)){setTimeout(()=>{const inp=document.querySelector('.md form input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio])');if(inp)inp.focus()},30)}
@@ -3439,7 +3466,7 @@ function vMenu(){
     const res=q?items.filter(p=>(p.name||'').toLowerCase().includes(q)||((p.menu&&p.menu.desc)||'').toLowerCase().includes(q)):null;
     const picked=items.filter(p=>p.menu&&p.menu.featured);const feat=picked;
     const shown=new Set(feat.map(p=>p.id));const best=bestList(items,shown);best.forEach(p=>shown.add(p.id));
-    body=`<header class="mnh mhome">${top}<div class="row mhb" style="gap:14px;margin-top:16px;position:relative;z-index:1"><span class="mlogo" aria-hidden="true">${esc(name.trim().charAt(0))}</span><div><div class="mgr">${greet()}</div><h1 style="color:#fff;font-size:26px">${esc(name)}</h1>${c.sub?`<div style="color:rgba(255,255,255,.82);font-size:14px">${esc(c.sub)}</div>`:''}</div></div>${mhInfo(c)}</header>
+    body=`<header class="mnh mhome">${top}<div class="row mhb" style="gap:14px;margin-top:16px;position:relative;z-index:1">${(()=>{const lg=(S.meta.settings&&S.meta.settings.logo)||brand().logo;return lg?`<span class="mlogo brimg" aria-hidden="true"><img src="${esc(lg)}" alt=""></span>`:`<span class="mlogo" aria-hidden="true">${esc(name.trim().charAt(0))}</span>`})()}<div><div class="mgr">${greet()}</div><h1 style="color:#fff;font-size:26px">${esc(name)}</h1>${c.sub?`<div style="color:rgba(255,255,255,.82);font-size:14px">${esc(c.sub)}</div>`:''}</div></div>${mhInfo(c)}</header>
     <div class="msrch"><label class="srch">${ic('search')}<span style="position:absolute;width:1px;height:1px;overflow:hidden">بحث في المنيو</span><input data-i="mq" value="${esc(st.mq)}" placeholder="ابحث عن صنف" autocomplete="off"></label></div>
     <div class="mbody">
     ${res?(res.length?`<section><h2 class="mh">نتائج البحث</h2><div class="mgrid">${res.map(mcard).join('')}</div></section>`:`<div class="card empty"><span class="sub">لا توجد أصناف مطابقة للبحث.</span></div>`):`
@@ -3790,7 +3817,7 @@ setInterval(()=>{if(!document.hidden&&$('#lgClock'))lgTick()},1000);
 function renderLogin(){
   const c=cfg(),us=users(),setup=!us.length;
   if(!st.lg||(setup&&st.lg.step==='pin')||(!setup&&st.lg.step!=='pin'&&!st.lg.creating)){const last=sessGet()||st.lgLast;const rem=st.lg&&st.lg.remember!==undefined?st.lg.remember:true;st.lg={step:setup?'name':'pin',uid:(us.find(u=>u.id===last)||us[0]||{}).id,pin:'',err:'',tries:0,lock:0,store:c.name||'',name:'',remember:rem}}
-  const L=st.lg,name=c.name||'نظام الكاشير';
+  const L=st.lg,name=c.name||brand().name||'نظام الكاشير';
   const app=$('#app'),fresh=!app.classList.contains('lgmode');
   app.className='app lgmode';document.querySelector('.nav').style.display='none';$('#modal').innerHTML='';
   const sel=us.find(u=>u.id===L.uid),cf=lgClockFmt(),sh=openShift(),locked=!!(L.lock&&Date.now()<L.lock);
@@ -3807,7 +3834,7 @@ function renderLogin(){
   app.innerHTML=`<div class="lgw${fresh?' lgfresh':''}${L.step==='pin'?' lgpin':''}${L.step==='pin'&&us.length>1?' lgmulti':''}"><div class="lggrid">
   <div class="lgtop">
     <div class="lgbrand">
-      <span class="lglogo" aria-hidden="true">${esc(name.trim().charAt(0))}</span>
+      ${brLogoHTML('lglogo',name.trim().charAt(0))}
       <div><span class="lggreet">${greet()}</span><h1>${esc(name)}</h1><p>${c.addr?esc(c.addr):(c.name?'نظام نقاط البيع المتكامل':'نقاط البيع والمنيو الإلكتروني')}</p></div>
     </div>
     <div class="lgclk" aria-label="الوقت والتاريخ الحالي"><div class="lgtime" id="lgClock">${cf.t}</div><div class="lgdate" id="lgDate">${cf.d}</div></div>
@@ -4669,6 +4696,7 @@ Object.assign(A,{
   cvxRotate:async()=>{if(mode!=='cvx'||!isAdmin()||st._rot)return;const a=(($('#rtN1')||{}).value||'').trim(),b=(($('#rtN2')||{}).value||'').trim();
     if(a.length<6)return toast('الرمز قصير: 6 أحرف أو أرقام على الأقل',1);if(a!==b)return toast('الرمزان غير متطابقين',1);if(a===scode)return toast('اختر رمزًا مختلفًا عن الرمز الحالي',1);
     st._rot=true;window.__rot=true;try{await cvx.mutation(convex.anyApi.admin.rotate,{code:scode,next:a})}catch(e){st._rot=false;window.__rot=false;const m=String(e&&(e.data||e.message)||'');return toast(m.includes('SAME_CODE')?'اختر رمزًا مختلفًا عن الرمز الحالي':cvxErr(e,'تعذّر تغيير الرمز، حاول مرة أخرى'),1)}
+    try{if(licUsed()&&lcli&&licH){await lcli.mutation(convex.anyApi.lic.rekey,{old:licH,next:await licHash(a)})}}catch(e){}
     try{localStorage.setItem(SKEY,a)}catch(e){}toast('تم تغيير رمز المتجر');setTimeout(()=>location.reload(),900)},
   cvxLink:async()=>{const u=location.origin+location.pathname+'#k='+encodeURIComponent(scode);try{await navigator.clipboard.writeText(u);toast('تم نسخ الرابط')}catch(e){prompt('انسخ الرابط:',u)}}
 });
@@ -4775,11 +4803,12 @@ function cvDoc(W){const cv=document.createElement('canvas');cv.width=W;cv.height
   D.box=(t,sz)=>{const h=D.f(sz,800);const bh=Math.round(h*1.7);x.save();x.lineWidth=Math.max(3,Math.round(W/192));x.strokeRect(P,D.y,W-2*P,bh);x.restore();x.direction='rtl';x.textAlign='center';x.fillText(t,W/2,D.y+Math.round((bh-h*1.3)/2));D.y+=bh+Math.round(W*0.02)};
   D.done=()=>{D.y+=Math.round(W*0.06);const o=document.createElement('canvas');o.width=W;o.height=D.y;const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,W,D.y);ox.drawImage(cv,0,0);return o.toDataURL('image/png').split(',')[1]};
   D.img=async(svg,size)=>{if(!svg)return;await new Promise(r=>{const im=new Image();im.onload=()=>{x.imageSmoothingEnabled=false;x.drawImage(im,(W-size)/2,D.y,size,size);D.y+=size+Math.round(W*0.02);r()};im.onerror=r;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg width="'+size+'" height="'+size+'" '))})};
+  D.logo=async(src,mw)=>{if(!src)return;await new Promise(r=>{const im=new Image();im.onload=()=>{const k=Math.min(mw/im.width,(mw*0.7)/im.height),w=Math.round(im.width*k),h=Math.round(im.height*k);x.save();try{x.filter='grayscale(1) contrast(1.3)'}catch(e){}x.drawImage(im,(W-w)/2,D.y,w,h);x.restore();D.y+=h+Math.round(W*0.02);r()};im.onerror=r;im.src=src})};
   return D}
 const pdt=(iso,only)=>{const d=new Date(iso),z=n=>String(n).padStart(2,'0'),t=`${z(d.getHours())}:${z(d.getMinutes())}`;return only?t:`${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())}  ${t}`};
 async function cvFonts(){try{await Promise.all([document.fonts.load('800 24px Cairo'),document.fonts.load('600 20px Cairo'),document.fonts.load('400 18px Cairo')])}catch(e){}}
 async function cvReceipt(s,W){await cvFonts();const c=s.seller||cfg(),g=cfg(),cn=c.cur==='EGP'?'ج.م':'ر.س',D=cvDoc(W),m=n=>fmt(n)+' '+cn;
-  D.text(c.name||'',30,800,'center');if(c.vatNo)D.text('الرقم الضريبي: '+c.vatNo,18,600,'center');if(c.addr)D.text(c.addr,17,500,'center');if(c.phone)D.text(c.phone,17,500,'center');
+  if(c.logo)await D.logo(c.logo,Math.round(W*0.34));D.text(c.name||'',30,800,'center');if(c.vatNo)D.text('الرقم الضريبي: '+c.vatNo,18,600,'center');if(c.addr)D.text(c.addr,17,500,'center');if(c.phone)D.text(c.phone,17,500,'center');
   D.gap(6);D.box(c.vatNo&&c.cur!=='EGP'?'فاتورة ضريبية مبسطة':'فاتورة مبيعات',22);
   D.row('رقم الفاتورة',s.no,19,700);D.row('التاريخ',pdt(s.at),18,500);if(s.by)D.row('الكاشير',s.by,18,500);if(s.custName)D.row('العميل',s.custName,18,600);if(s.orderNo)D.row('رقم الطلب','#'+s.orderNo,18,600);
   D.hr();
@@ -4958,6 +4987,7 @@ function pubMenu(){
     if(!r)return pubMsg('المنيو غير متاح','لم يتم تفعيل المتجر بعد.');
     const P={},C={};(r.products||[]).forEach(x=>{try{P[x.k]=JSON.parse(x.d)}catch(e){}});(r.cats||[]).forEach(x=>{try{C[x.k]=JSON.parse(x.d)}catch(e){}});
     let se={},mn={};try{se=JSON.parse(r.settings||'{}')}catch(e){}try{mn=JSON.parse(r.menu||'{}')}catch(e){}
+    if(se.off)return pubMsg('المتجر متوقف مؤقتًا','لا يستقبل المتجر الطلبات حاليًا. حاول لاحقًا أو تواصل مع المتجر.');
     S.products=P;S.cats=C;S.meta={settings:se,menu:mn};S.customers={};S.sales={};S.users={};
     st.mb=(st.mb||[]).filter(l=>S.products[l.pid]);
     const first=mode!=='pub';mode='pub';if(first){ldrHide();pubTrack()}render()
@@ -5291,6 +5321,142 @@ Object.assign(A,{
 Object.assign(A,{nsxT:()=>{const el=document.querySelector('.nsx');let o=false;try{o=localStorage.getItem('pos_nsx')!=='1';localStorage.setItem('pos_nsx',o?'1':'0')}catch(e){o=!(el&&el.classList.contains('open'))}
   if(el){el.classList.toggle('open',o);const b=el.querySelector('.nsxh');if(b)b.setAttribute('aria-expanded',o);el.querySelectorAll('.nsxl button').forEach(x=>{if(o||x.classList.contains('son'))x.removeAttribute('tabindex');else x.setAttribute('tabindex','-1')});const d=el.querySelector('.nsxd');if(d&&o)d.remove()}}});
 Object.assign(A,{sFull:async()=>{const on=!sFocus();sFocusSet(on);try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}render();setTimeout(()=>{const q=$('#sq');if(q&&on)q.focus()},120)}});
+/* ===================== الهوية والشكل ===================== */
+const BR_DEF='#2563EB',BKEY='kb_brand';
+const BR_PRE=[['#2563EB','أزرق'],['#0F766E','فيروزي'],['#047857','أخضر'],['#B45309','ذهبي'],['#C2410C','برتقالي'],['#BE123C','عنابي'],['#7C3AED','بنفسجي'],['#DB2777','وردي'],['#334155','رمادي'],['#111827','أسود']];
+const brand=()=>Object.assign({name:'',logo:'',color:'',rcLogo:true},S.meta&&S.meta.brand||{});
+const brHex=c=>/^#[0-9a-f]{6}$/i.test(String(c||''))?String(c).toUpperCase():'';
+const brRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const brMix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));
+const brLum=([r,g,b])=>(0.2126*r+0.7152*g+0.0722*b)/255;
+/* لون واضح على الأبيض: نُغمّق اللون الفاتح جدًا تلقائيًا */
+function brSafe(h){let c=brRgb(h);let n=0;while(brLum(c)>0.55&&n<12){c=brMix(c,[0,0,0],0.12);n++}return c}
+function brMap(P){const K=[0,0,0],W=[255,255,255],p=brSafe(P);return{
+  '37,99,235':p,'23,37,84':brMix(p,K,.62),'30,58,138':brMix(p,K,.42),'29,78,216':brMix(p,K,.15),'30,64,175':brMix(p,K,.3),
+  '59,130,246':brMix(p,W,.15),'96,165,250':brMix(p,W,.35),'147,197,253':brMix(p,W,.55),'191,219,254':brMix(p,W,.72),'219,234,254':brMix(p,W,.84),'239,246,255':brMix(p,W,.93)}}
+const brTo=v=>'#'+v.map(x=>x.toString(16).padStart(2,'0')).join('');
+/* يعيد كتابة قواعد التنسيق التي تستخدم لون النظام الأزرق باللون المختار، دون لمس القواعد الأصلية */
+function brCss(P){const map=brMap(P),out=[];
+  const fix=t=>t.replace(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/g,(m,a,b,c)=>{const v=map[a+','+b+','+c];return v?m.slice(0,m.indexOf('(')+1)+v.join(', '):m})
+    .replace(/#([0-9a-f]{6})\b/gi,(m,h)=>{const v=map[brRgb('#'+h).join(',')];return v?brTo(v):m});
+  const walk=(rules,pre,post)=>{for(const r of rules){try{if(r.type===1){const t=r.cssText,n=fix(t);if(n!==t)out.push(pre+n+post)}
+    else if(r.type===4&&r.cssRules)walk(r.cssRules,pre+'@media '+r.media.mediaText+'{',post+'}')
+    else if(r.type===12&&r.cssRules)walk(r.cssRules,pre+'@supports '+r.conditionText+'{',post+'}')}catch(e){}}};
+  for(const sh of document.styleSheets){const o=sh.ownerNode;if(o&&o.id==='brandCss')continue;try{walk(sh.cssRules,'','')}catch(e){}}
+  return out.join('\n')}
+function brCache(){try{return JSON.parse(localStorage.getItem(BKEY)||'null')}catch(e){return null}}
+function brandApply(b){b=b||brand();let el=document.getElementById('brandCss');if(!el){el=document.createElement('style');el.id='brandCss';document.head.appendChild(el)}
+  const P=brHex(b.color),nm=String(b.name||'').replace(/[\r\n"\\<>]/g,' ').trim(),key=[P,nm].join('|');
+  if(el.dataset.k!==key){el.dataset.k=key;let css=P&&P!==BR_DEF?brCss(P):'';if(nm)css+=`\n.nav>div::before{content:"${nm}"}`;el.textContent=css;
+    const tc=document.querySelector('meta[name=theme-color]');if(tc&&P&&P!==BR_DEF)tc.setAttribute('content',brTo(brMix(brSafe(P),[255,255,255],.93)))}
+  const t=nm||'نظام الكاشير';if(document.title!==t)document.title=t;
+  const lh=document.querySelector('#ldr h1');if(lh&&lh.textContent!==t)lh.textContent=t;
+  const li=document.querySelector('#ldr .ldl img');if(li){const s=b.logo||'/pwa/icon.svg';if(li.getAttribute('src')!==s)li.setAttribute('src',s)}
+}
+function brSave(b){try{localStorage.setItem(BKEY,JSON.stringify({name:b.name||'',color:b.color||'',logo:b.logo&&b.logo.length<120000?b.logo:''}))}catch(e){}}
+/* أول ظهور قبل تحميل البيانات: من آخر هوية محفوظة على هذا الجهاز */
+try{const c=brCache();if(c)brandApply(c)}catch(e){}
+let _brLast='';
+function brandTick(){if(mode!=='cvx'&&mode!=='local'&&mode!=='db'&&mode!=='pub')return;const b=brand(),k=JSON.stringify([b.name,b.color,(b.logo||'').length]);if(k===_brLast)return;_brLast=k;brandApply(b);if(mode!=='pub')brSave(b)}
+function brLogoHTML(cls,fb){const b=brand();return b.logo?`<span class="${cls} brimg" aria-hidden="true"><img src="${esc(b.logo)}" alt=""></span>`:`<span class="${cls}" aria-hidden="true">${esc(fb)}</span>`}
+function brResize(file){return new Promise((res,rej)=>{if(!file||!/^image\//.test(file.type))return rej(new Error('type'));const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+  const go=max=>{const s=Math.min(1,max/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*s)),h=Math.max(1,Math.round(im.height*s));const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);let u=cv.toDataURL('image/webp',0.9);if(!/^data:image\/webp/.test(u))u=cv.toDataURL('image/png');return u};
+  let u=go(320);if(u.length>110000)u=go(220);if(u.length>110000)u=go(160);res(u)};im.src=fr.result};fr.readAsDataURL(file)})}
+function mBrand(){const m=st.modal,b=m.b,P=brHex(b.color)||BR_DEF,pc=brTo(brSafe(P)),nm=b.name||cfg().name||'نظام الكاشير';
+  return `<div class="hd"><h2>الهوية والشكل</h2><button class="ib" data-a="close" aria-label="إغلاق">${ic('x')}</button></div>
+  <form data-f="brand" class="stack">
+  <div class="brpv" style="--bp:${pc}"><div class="brpvh">${b.logo?`<span class="brpvl"><img src="${esc(b.logo)}" alt=""></span>`:`<span class="brpvl">${esc(nm.trim().charAt(0))}</span>`}<div><b>${esc(nm)}</b><small>معاينة مباشرة</small></div></div><span class="brpvb">${ic('check',16)}زر رئيسي</span><span class="brpvt">عنصر محدد</span></div>
+  <div class="card stack"><label class="fld">اسم النظام<input class="in" name="name" maxlength="40" value="${esc(b.name)}" placeholder="مثال: كاشير الريم" data-i="brN"></label><div class="sub" style="font-size:12px">يظهر في شاشة البداية والقائمة الجانبية وعنوان التبويب. اتركه فارغًا لاستخدام «نظام الكاشير».</div></div>
+  <div class="card stack"><b>الشعار</b><div class="row" style="gap:12px;align-items:center"><span class="brlg">${b.logo?`<img src="${esc(b.logo)}" alt="الشعار">`:ic('image',26)}</span><div class="stack g1" style="gap:8px"><label class="btn" style="cursor:pointer">${ic('up',18)}${b.logo?'تغيير الشعار':'رفع شعار'}<input type="file" accept="image/*" id="brLogoF" style="position:absolute;opacity:0;width:1px;height:1px"></label>${b.logo?`<button class="btn" type="button" data-a="brLogoDel">${ic('trash',16)}إزالة الشعار</button>`:''}</div></div>
+  <div class="sub" style="font-size:12px">يظهر في شاشة الدخول والإيصال والمنيو. يُصغَّر تلقائيًا، ويُفضَّل شعار مربع بخلفية شفافة.</div>
+  <label class="rtsw"><span class="g1"><b>إظهار الشعار في الإيصال</b><small>المعروض والمطبوع على الطابعة الحرارية</small></span><input type="checkbox" name="rcLogo" ${b.rcLogo!==false?'checked':''}><i></i></label></div>
+  <div class="card stack"><b>لون الهوية</b><div class="row" style="flex-wrap:wrap;gap:10px">${BR_PRE.map(([c,l])=>`<label class="sw" title="${l}"><input type="radio" name="color" value="${c}" ${P===c?'checked':''} aria-label="${l}" data-i="brC"><span style="background:${c}"></span></label>`).join('')}
+  <label class="sw brcus" title="لون مخصص"><input type="radio" name="color" value="custom" ${BR_PRE.some(x=>x[0]===P)?'':'checked'} aria-label="لون مخصص" data-i="brC"><span style="background:conic-gradient(#ef4444,#f59e0b,#22c55e,#06b6d4,#6366f1,#ec4899,#ef4444)"></span></label>
+  <input type="color" name="custom" value="${P.toLowerCase()}" class="brpick" aria-label="اختيار لون مخصص" data-i="brX"></div>
+  <div class="sub" style="font-size:12px">يتغير لون الأزرار والعناصر المحددة في كل النظام. لون المنيو الإلكتروني له إعداد مستقل في إعدادات المنيو.</div></div>
+  <button class="btn p big" type="submit">${ic('check')}حفظ الهوية</button>
+  <button class="btn" type="button" data-a="brReset">${ic('undo',16)}استعادة الشكل الافتراضي</button>
+  </form>`}
+function brFormRead(){const f=document.querySelector('form[data-f=brand]');if(!f)return st.modal.b;const fd=new FormData(f);let c=fd.get('color');if(c==='custom')c=fd.get('custom');
+  return {...st.modal.b,name:String(fd.get('name')||'').trim().slice(0,40),color:brHex(c),rcLogo:!!fd.get('rcLogo')}}
+function brPreview(){const f=document.querySelector('form[data-f=brand]');if(!f)return;const b=brFormRead(),P=brHex(b.color)||BR_DEF,pv=f.querySelector('.brpv');if(pv)pv.style.setProperty('--bp',brTo(brSafe(P)));
+  const n=f.querySelector('.brpvh b');if(n)n.textContent=b.name||cfg().name||'نظام الكاشير';const l=f.querySelector('.brpvl');if(l&&!b.logo)l.textContent=(b.name||cfg().name||'ن').trim().charAt(0)}
+document.addEventListener('input',e=>{const i=e.target&&e.target.dataset&&e.target.dataset.i;if(i==='brN'||i==='brC')brPreview();if(i==='brX'){const r=document.querySelector('form[data-f=brand] input[value=custom]');if(r)r.checked=true;brPreview()}});
+document.addEventListener('change',async e=>{const t=e.target;if(t&&t.dataset&&t.dataset.i==='brC')brPreview();if(!t||t.id!=='brLogoF'||!st.modal||st.modal.type!=='brand')return;
+  const f=t.files&&t.files[0];if(!f)return;try{const u=await brResize(f);st.modal.b={...brFormRead(),logo:u};renderModal()}catch(err){toast('تعذّر قراءة الصورة، جرّب صورة PNG أو JPG',1)}});
+Object.assign(A,{
+  brandOpen:()=>{if(!isAdmin())return;st.modal={type:'brand',b:brand()};renderModal()},
+  brLogoDel:()=>{st.modal.b={...brFormRead(),logo:''};renderModal()},
+  brReset:async()=>{if(!confirm('استعادة الاسم والشعار واللون الافتراضي؟'))return;await put('meta','brand',{name:'',logo:'',color:'',rcLogo:true});st.modal=null;renderModal();render();toast('تمت استعادة الشكل الافتراضي')}
+});
+Object.assign(F,{brand:async()=>{if(!isAdmin())return;const b=brFormRead();const o={name:b.name,logo:b.logo||'',color:b.color&&b.color!==BR_DEF?b.color:'',rcLogo:b.rcLogo};await put('meta','brand',o);st.modal=null;renderModal();render();toast('تم حفظ الهوية')}});
+
+/* ===================== تفعيل المتاجر ===================== */
+const LIC_URL='https://scintillating-hamster-500.convex.cloud',LICKEY='kb_lic';
+const licVendor=()=>isCvx()&&String(window.__CVX__||'').replace(/\/+$/,'')===LIC_URL;
+const licUsed=()=>isCvx()&&!licVendor();
+let licH='',lcli=null,licTimer=0;
+async function licHash(code){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kashier-lic:'+String(code).trim()));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+function licGet(){try{const c=JSON.parse(localStorage.getItem(LICKEY)||'null');return c&&c.h===licH?c:null}catch(e){return null}}
+const licSn=()=>licH.slice(0,8).toUpperCase();
+/* مقفل فقط إذا أكّد الخادم أن الاشتراك غير مفعّل أو انتهى (بدون اتصال وبدون معلومة سابقة = يعمل) */
+function licLocked(){if(!licUsed()||!licH)return false;const c=licGet();return !!c&&!(c.exp>Date.now())}
+function licLeft(){const c=licGet();return c&&c.exp>Date.now()&&c.exp<9e15?c.exp-Date.now():null}
+async function licStart(code){if(!licUsed())return;try{licH=await licHash(code)}catch(e){return}
+  try{lcli=new convex.ConvexClient(LIC_URL)}catch(e){return}
+  let was=licLocked();
+  lcli.onUpdate(convex.anyApi.lic.status,{h:licH},r=>{const prev=licGet();try{localStorage.setItem(LICKEY,JSON.stringify({h:licH,exp:+r.exp||0,found:!!r.found,at:Date.now()}))}catch(e){}
+    licMirror(+r.exp||0,prev);const now=licLocked();if(now!==was||mode==='cvx'){was=now;if(mode==='cvx')render()}},()=>{});
+  setTimeout(licHello,4000);
+  clearInterval(licTimer);licTimer=setInterval(()=>{const now=licLocked();if(now!==was){was=now;if(mode==='cvx')render()}},30000)}
+function licHello(){if(!lcli||!licH)return;try{lcli.mutation(convex.anyApi.lic.hello,{h:licH,name:cfg().name||brand().name||''}).catch(()=>{})}catch(e){}}
+/* نسخة من حالة الاشتراك في قاعدة بيانات المتجر ليوقف المنيو الطلبات عند انتهائه */
+function licMirror(exp){if(mode!=='cvx'&&mode!=='loading')return;const cur=S.meta&&S.meta.lic;if(cur&&cur.exp===exp)return;if(mode!=='cvx'){setTimeout(()=>licMirror(exp),3000);return}
+  try{cvx.mutation(CA.put,{code:scode,col:'meta',key:'lic',data:JSON.stringify({exp,at:now()})}).catch(()=>{})}catch(e){}}
+const licDate=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())}`};
+function renderLock(){const c=licGet()||{},b=brand(),nm=cfg().name||b.name||'نظام الكاشير',ended=c.found&&c.exp>0;
+  const app=$('#app');app.className='app lkmode';const nv=document.querySelector('.nav');if(nv)nv.style.display='none';$('#modal').innerHTML='';
+  app.innerHTML=`<div class="lkw"><div class="lkc">${brLogoHTML('lkl',nm.trim().charAt(0))}<h1>${esc(nm)}</h1>
+  <div class="lkic">${ic('lock',26)}</div><h2>${ended?'انتهى اشتراك النظام':'النظام بانتظار التفعيل'}</h2>
+  <p>${ended?`انتهى الاشتراك بتاريخ ${licDate(c.exp)}.`:'هذا المتجر لم يُفعَّل بعد.'} بياناتك محفوظة بالكامل ولن يُحذف منها شيء. تواصل مع مزوّد النظام للتفعيل، وسيُفتح النظام تلقائيًا فور تفعيله.</p>
+  <div class="lksn"><span>رقم المتجر للتفعيل</span><b dir="ltr">${esc(licSn())}</b><button class="btn" data-a="lkCopy" style="min-height:36px">${ic('copy',16)}نسخ</button></div>
+  <div class="grid2"><button class="btn" data-a="bkExport">${ic('dl',18)}نسخة احتياطية</button><button class="btn" data-a="lkRetry">${ic('undo',18)}تحديث</button></div></div></div>`}
+Object.assign(A,{
+  lkCopy:async()=>{try{await navigator.clipboard.writeText(licSn());toast('تم نسخ رقم المتجر')}catch(e){toast(licSn())}},
+  lkRetry:()=>location.reload()
+});
+/* ---------- لوحة التفعيل (نسخة صاحب النظام فقط) ---------- */
+let licUnsub=null;
+function licStat(r){const t=Date.now();if(r.exp>=9e15)return['ok','دائم'];if(r.exp>t){const d=Math.ceil((r.exp-t)/864e5);return[d<=7?'warn':'ok',`حتى ${licDate(r.exp)} • ${d} يوم`]}if(r.exp>0)return['bad',r.plan==='موقوف'?'موقوف':`انتهى ${licDate(r.exp)}`];return['lo','بانتظار التفعيل']}
+function mLic(){const m=st.modal,rows=m.rows,U={d:'يوم',m:'شهر',y:'سنة'};
+  const Q=[['7','d','تجربة 7 أيام'],['1','m','شهر'],['3','m','3 أشهر'],['6','m','6 أشهر'],['1','y','سنة'],['0','f','دائم']];
+  return `<div class="hd"><h2>تفعيل المتاجر</h2><button class="ib" data-a="close" aria-label="إغلاق">${ic('x')}</button></div>
+  <div class="stack"><form data-f="licSet" class="card stack" autocomplete="off">
+  <label class="fld">رمز متجر العميل أو رقم المتجر<input class="in" name="key" id="licK" required value="${esc(m.key||'')}" placeholder="الرمز السري أو الرقم الظاهر في شاشة التفعيل" autocomplete="off" spellcheck="false" dir="ltr" style="text-align:right"></label>
+  <label class="fld">اسم المتجر (اختياري)<input class="in" name="name" maxlength="60" value="${esc(m.name||'')}"></label>
+  <div class="fld">مدة التفعيل<div class="lkq">${Q.map(([n,u,l])=>`<label class="chip"><input type="radio" name="q" value="${n}${u}" ${(m.q||'1m')===n+u?'checked':''}><span>${l}</span></label>`).join('')}<label class="chip"><input type="radio" name="q" value="c" ${m.q==='c'?'checked':''}><span>مدة أخرى</span></label></div></div>
+  <div class="row" style="gap:8px"><input class="in" name="n" inputmode="numeric" placeholder="العدد" style="flex:1" value="${esc(m.n||'')}"><select class="in" name="unit" style="flex:1">${Object.entries(U).map(([k,l])=>`<option value="${k}" ${m.unit===k?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="sub" style="font-size:12px">إذا كان الاشتراك ساريًا تُضاف المدة إلى نهايته. «مدة أخرى» تستخدم العدد والوحدة أعلاه.</div>
+  <button class="btn p big" type="submit">${ic('check')}تفعيل</button></form>
+  <div class="card stack" style="gap:8px"><div class="row sp"><b>المتاجر (${rows?rows.length:'…'})</b></div>
+  ${rows==null?'<div class="sub">جاري التحميل…</div>':rows.length?rows.map(r=>{const[k,l]=licStat(r);return `<div class="lkr"><div class="g1"><b>${esc(r.name||'بدون اسم')}</b><div class="sub" style="font-size:12px" dir="auto">رقم ${esc(r.sn)}${r.seen?` • آخر ظهور ${licDate(r.seen)}`:''}</div></div><span class="badge lk-${k}">${l}</span>
+  <div class="row" style="gap:6px"><button class="btn" data-a="licExt" data-sn="${esc(r.sn)}" data-n="${esc(r.name)}" style="min-height:34px">تمديد</button>${r.exp>Date.now()?`<button class="btn" data-a="licStop" data-sn="${esc(r.sn)}" style="min-height:34px">إيقاف</button>`:`<button class="btn" data-a="licDel" data-sn="${esc(r.sn)}" style="min-height:34px" aria-label="حذف">${ic('trash',15)}</button>`}</div></div>`}).join(''):'<div class="sub">لا توجد متاجر بعد. فعّل متجرًا برمزه، أو سيظهر هنا تلقائيًا عند فتح نسخة العميل.</div>'}</div>
+  <div class="banner lo" style="font-size:12.5px">${ic('shield',16)}متجرك أنت لا يحتاج تفعيلًا ولا يتوقف أبدًا. المتجر المنتهي يتوقف عن العمل وتبقى بياناته محفوظة.</div></div>`}
+function licCall(fn,a){return cvx.mutation(convex.anyApi.lic[fn],{code:scode,...a})}
+Object.assign(A,{
+  licOpen:()=>{if(!licVendor()||!isAdmin()||mode!=='cvx')return;st.modal={type:'lic',rows:null,q:'1m'};renderModal();
+    if(licUnsub)try{licUnsub()}catch(e){}licUnsub=cvx.onUpdate(convex.anyApi.lic.vList,{code:scode},rows=>{if(st.modal&&st.modal.type==='lic'){st.modal.rows=rows;const f=document.querySelector('form[data-f=licSet]');if(f){const fd=new FormData(f);st.modal.key=fd.get('key');st.modal.name=fd.get('name');st.modal.q=fd.get('q');st.modal.n=fd.get('n');st.modal.unit=fd.get('unit')}renderModal()}else if(licUnsub){try{licUnsub()}catch(e){}licUnsub=null}},()=>{})},
+  licExt:d=>{st.modal.key=d.sn;st.modal.name=d.n||'';renderModal();setTimeout(()=>{const i=$('#licK');i&&i.scrollIntoView({block:'center'})},50)},
+  licStop:async d=>{if(!confirm('إيقاف هذا المتجر الآن؟ سيتوقف النظام عنده فورًا وتبقى بياناته محفوظة.'))return;try{await licCall('vSet',{key:d.sn,act:'stop',n:0,unit:'d'});toast('تم إيقاف المتجر')}catch(e){toast(licErr(e),1)}},
+  licDel:async d=>{if(!confirm('حذف المتجر من القائمة؟ إذا فُتحت نسخته لاحقًا سيظهر بانتظار التفعيل.'))return;try{await cvx.mutation(convex.anyApi.lic.vDel,{code:scode,sn:d.sn});toast('تم الحذف')}catch(e){toast(licErr(e),1)}}
+});
+function licErr(e){const m=String(e&&(e.data||e.message)||'');return /[؀-ۿ]/.test(m)?m.replace(/^.*?Uncaught ConvexError:\s*/,''):cvxErr(e,'تعذّر الحفظ، حاول مرة أخرى')}
+Object.assign(F,{licSet:async fd=>{const key=String(fd.get('key')||'').trim(),name=String(fd.get('name')||'').trim(),q=String(fd.get('q')||'1m');
+  if(!key){toast('أدخل رمز المتجر أو رقمه',1);return}
+  let a;if(q==='0f')a={act:'forever',n:0,unit:'d'};else if(q==='c'){const n=parseInt(String(fd.get('n')||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)),10);if(!(n>0)){toast('اكتب عدد الأيام أو الأشهر أو السنوات',1);return}a={act:'add',n,unit:String(fd.get('unit')||'d')}}else a={act:'add',n:parseInt(q,10),unit:q.slice(-1)};
+  try{const r=await licCall('vSet',{key,...a,name});toast(r.exp>=9e15?`تم تفعيل ${r.name||r.sn} بشكل دائم`:`تم التفعيل حتى ${licDate(r.exp)}`);st.modal.key='';st.modal.name='';renderModal()}catch(e){toast(licErr(e),1)}}});
+
+function licWarn(){if(st._licW||!authed()||!isAdmin())return;const l=licLeft();if(l==null||l>3*864e5)return;st._licW=1;setTimeout(()=>toast(`ينتهي اشتراك النظام خلال ${Math.max(1,Math.ceil(l/864e5))} يوم. تواصل مع المزوّد للتجديد`,1),800)}
 init();
 }
 </script>

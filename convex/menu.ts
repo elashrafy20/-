@@ -18,6 +18,12 @@ async function rowOf(ctx: QueryCtx, col: string, key: string): Promise<Row | nul
   return (await ctx.db.query("docs").withIndex("by_col_and_key", (q) => q.eq("col", col).eq("key", key)).unique()) as Row | null;
 }
 
+/** اشتراك المتجر منتهٍ؟ (لنسخ العملاء فقط؛ بدون سجل = يعمل) */
+async function licOff(ctx: QueryCtx): Promise<boolean> {
+  const l = parse((await rowOf(ctx, "meta", "lic"))?.data);
+  return !!(l && typeof l.exp === "number" && l.exp < Date.now());
+}
+
 /** إعدادات المنيو بنفس القيم الافتراضية المستخدمة في الواجهة */
 function menuCfg(m: any) {
   return Object.assign({ title: "", sub: "قائمة الطعام", wa: "", accent: "#172554", oos: "dim", order: true, note: "", delOn: true, delFee: 0, freeOver: 0 }, m || {});
@@ -107,8 +113,10 @@ export const info = query({
       if (!p || p.archived || (p.menu && p.menu.hide) || hidden.has(String(p.cat || "").trim())) continue;
       products.push({ k: r.key, d: JSON.stringify(pubProduct(p)) });
     }
+    const br = parse((await rowOf(ctx, "meta", "brand"))?.data) || {};
     return {
-      settings: JSON.stringify({ name: s.name, addr: s.addr, phone: s.phone, cur: s.cur, rate: s.rate, incl: s.incl, vatNo: s.vatNo, footer: s.footer }),
+      settings: JSON.stringify({ name: s.name, addr: s.addr, phone: s.phone, cur: s.cur, rate: s.rate, incl: s.incl, vatNo: s.vatNo, footer: s.footer,
+        logo: typeof br.logo === "string" && br.logo.length < 300000 ? br.logo : "", off: await licOff(ctx) }),
       menu: JSON.stringify(m),
       products,
       cats: cats.map((x) => ({ k: x.r.key, d: JSON.stringify(pubCat(x.c)) })),
@@ -152,6 +160,7 @@ export const place = mutation({
     if (!(await ctx.db.query("store").first())) throw new ConvexError("المتجر غير مفعّل");
     const s = shopCfg(parse((await rowOf(ctx, "meta", "settings"))?.data));
     const m = menuCfg(parse((await rowOf(ctx, "meta", "menu"))?.data));
+    if (await licOff(ctx)) throw new ConvexError("المتجر متوقف مؤقتًا");
     if (!m.order) throw new ConvexError("الطلب من المنيو متوقف حاليًا");
     if (a.type === "del" && m.delOn === false) throw new ConvexError("التوصيل متوقف حاليًا");
     const extra = clip(a.extra, 200), name = clip(a.name, 60), note = clip(a.note, 300);
